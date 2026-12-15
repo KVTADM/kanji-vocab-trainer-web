@@ -36,6 +36,9 @@ global.essai = (nom, fn) => { cas.push({ nom, fn }); };
 // Un seul eval pour le bloc extrait ET les scénarios, même motif que
 // tests/kana-quiz.test.js et tests/masquage.test.js : les `const` du bloc
 // extrait (PRATIQUE_VOCAB, etc.) restent scopés à cet appel d'eval.
+// Donnees du tableau Grammaire (15/12/2026) : chargees comme dans la page.
+global.window = global.window || {};
+eval(fs.readFileSync(__dirname + '/../grammaire-data.js', 'utf8'));
 const CAS = fs.readFileSync(__dirname + '/nouveaux-modes.cases.js', 'utf8');
 eval(source.slice(debut, fin) + '\n' + CAS);
 

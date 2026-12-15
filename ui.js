@@ -89,7 +89,7 @@
         // L'intercepter serait voler une intention explicite.
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        window.switchView('communaute');
+        window.switchView('dashboard');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }

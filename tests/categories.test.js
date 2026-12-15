@@ -27,6 +27,7 @@ global.confirm = () => reponseConfirm;
 let reponsePrompt = '';
 let reponseConfirm = true;
 let dashboardMode = 'cursus';
+let dashboardTable = 'voc';
 let DB;
 
 eval(source.slice(debut, fin));
@@ -51,15 +52,17 @@ essai('sans catégorie créée, tout est réparti entre Cursus et JLPT', () => {
   if (par !== 'cursus,cursus,jlpt,cursus') throw new Error(par);
 });
 
-essai('un onglet vide ne s\'affiche pas, sauf Cursus et Special', () => {
+essai('un onglet vide ne s\'affiche pas, sauf Cursus ; le tableau Grammaire montre Cursus et JLPT', () => {
   DB = base();
   DB.settings.semesters = [{ id: 's1', label: 'S1', weeks: 12 }];
   dashboardMode = 'cursus';
-  // 'special' (17/09/2026) : toujours visible comme Cursus, meme sans
-  // aucun semestre range dedans (ce n'est pas une categorie de semestres,
-  // juste les 3 entrees Ecriture/Traduction/Vocabulaire pratique).
+  // L'onglet Spécial a disparu le 15/12/2026 (remplacé par le tableau Grammaire).
   const ids = ongletsDashboard().map(o => o.id).join(',');
-  if (ids !== 'cursus,special') throw new Error('onglets = ' + ids);
+  if (ids !== 'cursus') throw new Error('onglets = ' + ids);
+  dashboardTable = 'gram';
+  const idsGram = ongletsDashboard().map(o => o.id).join(',');
+  dashboardTable = 'voc';
+  if (idsGram !== 'cursus,jlpt') throw new Error('onglets grammaire = ' + idsGram);
 });
 
 essai('créer une catégorie et y ranger un semestre', async () => {

@@ -4095,19 +4095,23 @@ body.ecriture-etendu-actif { overflow: hidden; overscroll-behavior: none; }
 /* Bouton Voc / Trad sous la barre d'XP */
 .table-bascule-row { display: flex; justify-content: center; margin: 4px 0 12px; }
 .table-bascule {
-  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--panel-alt); cursor: pointer; min-width: 190px; font: inherit;
+  position: relative; display: inline-grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel-alt); min-width: 246px; font: inherit;
   box-shadow: inset 0 2px 5px rgba(0,0,0,.25);
 }
 .table-bascule::before {
-  content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px;
   background: linear-gradient(135deg, var(--accent-bright), var(--accent)); box-shadow: 0 2px 8px rgba(0,0,0,.35);
   transition: transform .22s cubic-bezier(.4,1.4,.5,1);
 }
 .table-bascule--trad::before { transform: translateX(100%); }
-.table-bascule__opt { position: relative; padding: 7px 0; font-weight: 800; letter-spacing: .06em; color: var(--muted); transition: color .2s; }
-.table-bascule__opt.actif { color: #fff; }
-.table-bascule:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.table-bascule--gram::before { transform: translateX(200%); }
+.table-bascule__opt { position: relative; padding: 7px 0; font: inherit; font-weight: 800; letter-spacing: .06em; color: var(--muted); transition: color .2s;
+  background: none; border: 0; border-radius: 999px; cursor: pointer; box-shadow: none; min-width: 0; margin: 0; }
+.table-bascule__opt:hover { color: var(--ink); background: none; }
+.table-bascule__opt.actif, .table-bascule__opt.actif:hover { color: #fff; }
+.table-bascule__opt:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.gram-section__desc { font-size: 13px; color: var(--muted); margin: 4px 0 12px; }
 
 .section-repliable__tete { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }
 .section-repliable__tete .boutique-section__titre { margin: 0; }

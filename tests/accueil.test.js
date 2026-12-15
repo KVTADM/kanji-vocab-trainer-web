@@ -129,9 +129,12 @@ essai('le logo ne fait pas doublon avec un bouton Accueil', () => {
   if (/data-view="communaute"/.test(html)) {
     throw new Error('le bouton Accueil est revenu alors que le logo le remplace');
   }
-  if (!lire('app.js').includes("vuesConnues.add('communaute')")) {
-    throw new Error('sans bouton, communaute doit etre ajoutee a la main aux vues connues');
+  // Page d'accueil retirée le 15/12/2026 : tout arrive sur le tableau de bord.
+  const app = lire('app.js');
+  if (!app.includes("let currentView = 'dashboard';") || !app.includes("if (view === 'communaute') view = 'dashboard';")) {
+    throw new Error('l\'ouverture et les anciens liens vers l\'accueil doivent mener au tableau de bord');
   }
+  if (!lire('ui.js').includes("window.switchView('dashboard')")) throw new Error('le logo doit mener au tableau de bord');
 });
 
 essai('aucune page servie ne contient de gabarit non interprété', () => {

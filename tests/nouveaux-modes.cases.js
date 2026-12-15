@@ -145,9 +145,9 @@ essai('startTraductionQuiz (forceRestart) ignore une sauvegarde existante', () =
   if (quizSession.index !== 0) throw new Error('forceRestart devrait repartir de zero, index=' + quizSession.index);
 });
 
-// ================= Vocabulaire pratique =================
+// ================= Grammaire (ex-Vocabulaire pratique, 15/12/2026) =================
 
-essai('PRATIQUE_VOCAB contient exactement les 3 themes attendus, sans champ vide', () => {
+essai('Grammaire : themes coherents entre questions et liste des themes, sans champ vide', () => {
   const themesTrouves = new Set(PRATIQUE_VOCAB.map(v => v.theme));
   const themesAttendus = new Set(PRATIQUE_THEMES.map(t => t.id));
   if (themesTrouves.size !== themesAttendus.size || [...themesTrouves].some(t => !themesAttendus.has(t))) {
@@ -163,26 +163,26 @@ essai('PRATIQUE_VOCAB a des ids tous uniques', () => {
 });
 
 essai('getPratiqueList filtre correctement par theme', () => {
-  const compteurs = getPratiqueList('compteurs');
+  const compteurs = getPratiqueList('b-compteurs1');
   if (compteurs.length === 0) throw new Error('le theme compteurs ne devrait pas etre vide');
-  if (compteurs.some(v => v.theme !== 'compteurs')) throw new Error('getPratiqueList a laisse passer un autre theme');
+  if (compteurs.some(v => v.theme !== 'b-compteurs1')) throw new Error('getPratiqueList a laisse passer un autre theme');
 });
 
 essai('startPratiqueQuiz met en file tous les mots du theme choisi', () => {
   DB = baseDB();
-  startPratiqueQuiz('couleurs');
-  if (quizSession.mode !== 'pratique' || quizSession.theme !== 'couleurs') throw new Error('etat de session incorrect');
-  if (quizSession.queue.length !== getPratiqueList('couleurs').length) {
+  startPratiqueQuiz('b-couleurs');
+  if (quizSession.mode !== 'pratique' || quizSession.theme !== 'b-couleurs') throw new Error('etat de session incorrect');
+  if (quizSession.queue.length !== getPratiqueList('b-couleurs').length) {
     throw new Error('taille de file incorrecte : ' + quizSession.queue.length);
   }
 });
 
 essai('recordPratiqueSessionResult est isole de DB.scores/DB.scoresTraduction', () => {
   DB = baseDB();
-  recordPratiqueSessionResult('heure', 20, 27 * 10, 74);
+  recordPratiqueSessionResult('b-heure', 20, 27 * 10, 74);
   recordTraductionSessionResult('s1', 1, 5, 30, 17);
   if (Object.keys(DB.scores).length !== 0) throw new Error('DB.scores ne doit pas etre touche');
-  const entryPratique = getPratiqueScoreEntry('heure');
+  const entryPratique = getPratiqueScoreEntry('b-heure');
   const entryTraduction = getTraductionScoreEntry('s1', 1);
   if (!entryPratique || entryPratique.best.pct !== 74) throw new Error('score pratique incorrect');
   if (!entryTraduction || entryTraduction.best.pct !== 17) throw new Error('les deux namespaces ne doivent pas se melanger');
@@ -190,19 +190,19 @@ essai('recordPratiqueSessionResult est isole de DB.scores/DB.scoresTraduction', 
 
 essai('savePratiqueInProgress / getValidPratiqueInProgress / clearPratiqueInProgress font un aller-retour correct', () => {
   DB = baseDB();
-  startPratiqueQuiz('compteurs');
+  startPratiqueQuiz('b-compteurs1');
   quizSession.answers.push({ mot: 'x', lecture: 'y', sens: 'z', userAnswer: 'y', points: 10, pct: 1 });
   savePratiqueInProgress();
-  const saved = getValidPratiqueInProgress('compteurs');
+  const saved = getValidPratiqueInProgress('b-compteurs1');
   if (!saved || saved.index !== 1) throw new Error('reprise pratique incorrecte');
-  clearPratiqueInProgress('compteurs');
-  if (getValidPratiqueInProgress('compteurs')) throw new Error('la sauvegarde pratique devrait avoir disparu');
+  clearPratiqueInProgress('b-compteurs1');
+  if (getValidPratiqueInProgress('b-compteurs1')) throw new Error('la sauvegarde pratique devrait avoir disparu');
 });
 
 essai('un compte sans DB.scoresPratique/DB.inProgressPratique (avant migration) ne plante pas', () => {
   DB = baseDB();
-  if (getPratiqueScoreEntry('compteurs') !== null) throw new Error('attendu null sans DB.scoresPratique');
-  if (getValidPratiqueInProgress('compteurs') !== null) throw new Error('attendu null sans DB.inProgressPratique');
+  if (getPratiqueScoreEntry('b-compteurs1') !== null) throw new Error('attendu null sans DB.scoresPratique');
+  if (getValidPratiqueInProgress('b-compteurs1') !== null) throw new Error('attendu null sans DB.inProgressPratique');
 });
 
 // ---------- Chrono par quiz (rang 2 de la feuille de route, 22/09/2026) ----------
@@ -215,8 +215,8 @@ essai('recordTraductionSessionResult enregistre la duree passee en 6e argument',
 
 essai('recordPratiqueSessionResult enregistre la duree passee en 5e argument', () => {
   DB = { scoresPratique: {} };
-  recordPratiqueSessionResult('heure', 250, 270, 92, 60000);
-  const entry = getPratiqueScoreEntry('heure');
+  recordPratiqueSessionResult('b-heure', 250, 270, 92, 60000);
+  const entry = getPratiqueScoreEntry('b-heure');
   if (entry.best.dureeMs !== 60000) throw new Error(JSON.stringify(entry));
 });
 
@@ -296,43 +296,6 @@ essai('rechercherVocab : kanji, kana, romaji et français (sans accents) ; mots 
 });
 
 
-essai('compteurs : les compteurs de la feuille (sauf 券, qui ne se compte pas) sont presents, chacun avec une explication', () => {
-  const liste = getPratiqueList('compteurs').concat(getPratiqueList('compteurs2'));
-  '個羽頭名度番線期代町杯点号'.split('').forEach(k => {
-    const mots = liste.filter(v => v.mot.includes(k));
-    if (mots.length < 3) throw new Error('compteur ' + k + ' : moins de 3 mots');
-    if (mots.some(v => !v.note || v.note.length < 10)) throw new Error('compteur ' + k + ' : explication manquante');
-  });
-});
-
-essai('compteurs : pas de doublon mot+lecture, lectures en kana, notes en texte', () => {
-  const vus = new Set();
-  getPratiqueList('compteurs').concat(getPratiqueList('compteurs2')).forEach(v => {
-    const cle = v.mot + '|' + v.lecture;
-    if (vus.has(cle)) throw new Error('doublon ' + cle);
-    vus.add(cle);
-    if (!/^[\u3041-\u309f\u30a0-\u30ff]+$/.test(v.lecture)) throw new Error('lecture non kana : ' + v.mot + ' ' + v.lecture);
-    if (v.note !== undefined && typeof v.note !== 'string') throw new Error('note invalide : ' + v.mot);
-  });
-});
-
-essai('compteurs : les formes irregulieres cles sont bien lues', () => {
-  const att = { '一個':'いっこ','三羽':'さんば','六羽':'ろっぱ','一頭':'いっとう','六杯':'ろっぱい','三杯':'さんばい','一点':'いってん','十点':'じゅってん','二十歳':'はたち','一人':'ひとり','四人':'よにん','三本':'さんぼん','三階':'さんがい' };
-  const liste = getPratiqueList('compteurs').concat(getPratiqueList('compteurs2'));
-  Object.keys(att).forEach(m => {
-    const v = liste.find(x => x.mot === m);
-    if (!v || v.lecture !== att[m]) throw new Error(m + ' devrait se lire ' + att[m]);
-  });
-});
-
-essai('compteurs : le theme est coupe en deux parties sans recouvrement', () => {
-  const a = getPratiqueList('compteurs'), b = getPratiqueList('compteurs2');
-  if (a.length < 30 || b.length < 30) throw new Error('une partie est trop petite : ' + a.length + '/' + b.length);
-  const ids = new Set(a.map(v => v.id));
-  if (b.some(v => ids.has(v.id))) throw new Error('recouvrement entre les deux parties');
-  if (a.some(v => /[度番線期代町杯点号]/.test(v.mot))) throw new Error('un compteur de la partie 2 est dans la partie 1');
-});
-
 essai('trace : fleches precedent/suivant parcourent les kanji de la semaine et s\'arretent aux bords', () => {
   modalTraceListe = ['日', '月', '火'];
   modalTraceKanji = '日';
@@ -350,22 +313,15 @@ essai('trace : fleches precedent/suivant parcourent les kanji de la semaine et s
   modalTraceKanji = null;
 });
 
-essai('compteurs : aucun mot compose qui n\'est pas une forme de compteur', () => {
-  const interdits = ['回数券','入場券','乗車券','食券','商品券','羽毛','山手線','新幹線','前期','後期','学期','時代','電気代','代金','番号','電話番号','満点','乾杯'];
-  const liste = getPratiqueList('compteurs').concat(getPratiqueList('compteurs2'));
-  const trouve = liste.find(v => interdits.includes(v.mot));
-  if (trouve) throw new Error(trouve.mot + ' n\'est pas un compteur');
-});
-
 essai('cartes du vocabulaire pratique : couleur de palier selon le meilleur score', () => {
   DB = baseDB();
-  DB.scoresPratique = { compteurs: { best: { points: 10, maxPoints: 10, pct: 100, history: [] }, history: [] }, couleurs: { best: { points: 2, maxPoints: 10, pct: 20 }, history: [] }, heure: { best: { points: 6, maxPoints: 10, pct: 60 }, history: [] } };
+  DB.scoresPratique = { 'b-compteurs1': { best: { points: 10, maxPoints: 10, pct: 100, history: [] }, history: [] }, 'b-couleurs': { best: { points: 2, maxPoints: 10, pct: 20 }, history: [] }, 'b-heure': { best: { points: 6, maxPoints: 10, pct: 60 }, history: [] } };
   const html = buildPratiqueCardsHtml('review-week-card', 'r');
   const carte = (t) => (html.split('\n').find(l => l.includes('data-theme="' + t + '"')) || '');
-  if (!carte('compteurs').includes('palier-parfait')) throw new Error('compteurs 100% devrait etre palier-parfait');
-  if (!carte('couleurs').includes('palier-faible')) throw new Error('couleurs 20% devrait etre palier-faible');
-  if (!carte('heure').includes('palier-moyen')) throw new Error('heure 60% devrait etre palier-moyen');
-  if (carte('compteurs2').includes('palier')) throw new Error('un theme sans score ne doit pas avoir de palier');
+  if (!carte('b-compteurs1').includes('palier-parfait')) throw new Error('compteurs 100% devrait etre palier-parfait');
+  if (!carte('b-couleurs').includes('palier-faible')) throw new Error('couleurs 20% devrait etre palier-faible');
+  if (!carte('b-heure').includes('palier-moyen')) throw new Error('heure 60% devrait etre palier-moyen');
+  if (carte('b-compteurs2').includes('palier')) throw new Error('un theme sans score ne doit pas avoir de palier');
 });
 
 essai('traduction : le sens est decoupe hors parentheses, une definition par ligne', () => {
@@ -398,81 +354,6 @@ essai('reponse vide : chaque mode sait noter une reponse vide (0 point, pas d\'e
   });
 });
 
-essai('temps : deux themes (jours / mois-annees), tous avec une explication, lectures cles correctes', () => {
-  const t1 = getPratiqueList('temps'), t2 = getPratiqueList('temps2');
-  if (t1.length < 30 || t2.length < 30) throw new Error('themes temps trop petits : ' + t1.length + '/' + t2.length);
-  const tous = t1.concat(t2);
-  const sansNote = tous.find(v => !v.note || v.note.length < 10);
-  if (sansNote) throw new Error('explication manquante : ' + sansNote.mot);
-  const att = { '二日':'ふつか', '二十日':'はつか', '今日':'きょう', '明日':'あした', '四月':'しがつ', '七月':'しちがつ', '九月':'くがつ', '今年':'ことし', '四年':'よねん', '一週間':'いっしゅうかん', '一か月':'いっかげつ' };
-  Object.keys(att).forEach(m => {
-    const v = tous.find(x => x.mot === m);
-    if (!v || v.lecture !== att[m]) throw new Error(m + ' devrait se lire ' + att[m]);
-  });
-  if (!tous.some(v => v.mot === '一日' && v.lecture === 'ついたち') || !tous.some(v => v.mot === '一日' && v.lecture === 'いちにち')) throw new Error('les deux lectures de 一日 attendues');
-  const vus = new Set();
-  tous.forEach(v => { const c = v.mot + '|' + v.lecture; if (vus.has(c)) throw new Error('doublon ' + c); vus.add(c); if (!/^[ぁ-ゟ゠-ヿ]+$/.test(v.lecture)) throw new Error('lecture non kana : ' + v.mot); });
-});
-
-essai('nombres : irreguliers cles (centaines, milliers, 万/億, yens) et explication partout', () => {
-  const l = getPratiqueList('nombres');
-  if (l.length < 50) throw new Error('theme nombres trop petit : ' + l.length);
-  const att = { '三百':'さんびゃく','六百':'ろっぴゃく','八百':'はっぴゃく','三千':'さんぜん','八千':'はっせん','一万':'いちまん','一億':'いちおく','四':'よん','七':'なな','九':'きゅう','三百円':'さんびゃくえん','一万円':'いちまんえん','千円':'せんえん' };
-  Object.keys(att).forEach(m => {
-    const v = l.find(x => x.mot === m);
-    if (!v || v.lecture !== att[m]) throw new Error(m + ' devrait se lire ' + att[m]);
-  });
-  const sans = l.find(v => !v.note || v.note.length < 10);
-  if (sans) throw new Error('explication manquante : ' + sans.mot);
-});
-
-essai('verbes : formes N5-N3 correctes (te, nai, potentiel, imperatif, volitif, ba, passif, causatif...)', () => {
-  const l = getPratiqueList('verbes1').concat(getPratiqueList('verbes2'));
-  if (getPratiqueList('verbes1').length < 30 || getPratiqueList('verbes2').length < 40) throw new Error('themes verbes trop petits');
-  const att = {
-    '書いて':'かいて','行って':'いって','泳いで':'およいで','話して':'はなして','死んで':'しんで','買って':'かって','来て':'きて','勉強して':'べんきょうして',
-    '買わない':'かわない','来ない':'こない','行った':'いった','書きたい':'かきたい',
-    '書ける':'かける','買える':'かえる','食べられる':'たべられる','来られる':'こられる','勉強できる':'べんきょうできる',
-    '書け':'かけ','食べろ':'たべろ','来い':'こい','勉強しろ':'べんきょうしろ',
-    '読もう':'よもう','食べよう':'たべよう','来よう':'こよう','食べれば':'たべれば','来れば':'くれば','勉強すれば':'べんきょうすれば',
-    '書かれる':'かかれる','書かせる':'かかせる','食べさせる':'たべさせる','来させる':'こさせる','書くな':'かくな','食べさせられる':'たべさせられる','書かされる':'かかされる'
-  };
-  Object.keys(att).forEach(m => {
-    const v = l.find(x => x.mot === m);
-    if (!v) throw new Error(m + ' absent');
-    if (v.lecture !== att[m]) throw new Error(m + ' devrait se lire ' + att[m] + ' (trouve ' + v.lecture + ')');
-  });
-  const sans = l.find(v => !v.rappel || v.rappel.length < 20 || !v.sens);
-  if (sans) throw new Error('sens/explication manquants : ' + sans.mot);
-  const vus = new Set();
-  l.forEach(v => { const c = v.mot + '|' + v.lecture; if (vus.has(c)) throw new Error('doublon ' + c); vus.add(c); });
-});
-
-essai('grammaire N5-N3 : themes verbes3, verbes4 et grammaire complets, avec lectures cles', () => {
-  const v3 = getPratiqueList('verbes3'), v4 = getPratiqueList('verbes4'), g = getPratiqueList('grammaire');
-  if (v3.length < 30 || v4.length < 40 || g.length < 40) throw new Error('themes trop petits : ' + [v3.length, v4.length, g.length]);
-  const tous = v3.concat(v4, g);
-  const sans = tous.find(v => !v.rappel || v.rappel.length < 20 || !v.sens);
-  if (sans) throw new Error('sens/explication manquants : ' + sans.mot);
-  const att = {
-    '書いたら':'かいたら','行ったら':'いったら','読んだら':'よんだら','来たら':'きたら','来なかったら':'こなかったら','食べなかったら':'たべなかったら',
-    '書くと':'かくと','来ると':'くると','食べなかった':'たべなかった','買わなかった':'かわなかった','来なかった':'こなかった',
-    '高くない':'たかくない','高かった':'たかかった','高くなかった':'たかくなかった','良くない':'よくない','良かった':'よかった','静かじゃない':'しずかじゃない','学生じゃなかった':'がくせいじゃなかった',
-    '書いている':'かいている','住んでいる':'すんでいる','知っている':'しっている','開けてある':'あけてある','買っておく':'かっておく','読んでしまう':'よんでしまう','行ってみる':'いってみる','持っていく':'もっていく','持ってくる':'もってくる','行ってもいい':'いってもいい','見てはいけない':'みてはいけない','来てほしい':'きてほしい','教えてあげる':'おしえてあげる','書いてくれる':'かいてくれる','書いてもらう':'かいてもらう','待ってください':'まってください',
-    '行くつもりだ':'いくつもりだ','行かないつもりだ':'いかないつもりだ','来るかもしれない':'くるかもしれない','雨かもしれない':'あめかもしれない','静かなはずだ':'しずかなはずだ','学生のはずだ':'がくせいのはずだ','来るはずがない':'くるはずがない','雨でしょう':'あめでしょう','食べているところだ':'たべているところだ','来たところだ':'きたところだ','食べたばかりだ':'たべたばかりだ','寝てばかりいる':'ねてばかりいる','肉ばかり':'にくばかり'
-  };
-  Object.keys(att).forEach(m => {
-    const x = tous.find(y => y.mot === m);
-    if (!x) throw new Error(m + ' absent');
-    if (x.lecture !== att[m]) throw new Error(m + ' devrait se lire ' + att[m] + ' (trouve ' + x.lecture + ')');
-  });
-  const vus = new Set();
-  const complet = getPratiqueList('verbes1').concat(getPratiqueList('verbes2'), tous);
-  complet.forEach(x => { const c = x.mot + '|' + x.lecture; if (vus.has(c)) throw new Error('doublon ' + c); vus.add(c); });
-  const ids = new Set(PRATIQUE_VOCAB.map(x => x.id));
-  if (ids.size !== PRATIQUE_VOCAB.length) throw new Error('ids dupliques');
-});
-
 essai('indications de cours : chaque mot a un sujet et un rappel courts, affiches avant la reponse', () => {
   PRATIQUE_VOCAB.forEach(v => {
     if (!v.sujet || v.sujet.length < 4 || v.sujet.length > 60) throw new Error('sujet invalide : ' + v.id + ' ' + v.sujet);
@@ -486,26 +367,6 @@ essai('indications de cours : chaque mot a un sujet et un rappel courts, affiche
   if (htmlIndiceCours({ mot: 'x' }, true) !== '') throw new Error('entree sans sujet : rien a afficher');
 });
 
-essai('Verbes 1 et 2 : on donne le verbe a la forme neutre, la reponse (forme conjuguee) n est pas affichee', () => {
-  const vs = getPratiqueList('verbes1').concat(getPratiqueList('verbes2'));
-  vs.forEach(v => {
-    if (!v.base || !v.baseLecture) throw new Error('base manquante : ' + v.id);
-    if (v.base === v.mot) throw new Error('la base ne doit pas etre la reponse : ' + v.mot);
-  });
-  const x = vs.find(v => v.mot === '書いて');
-  if (x.base !== '書く' || x.baseLecture !== 'かく') throw new Error('base de 書いて : ' + x.base);
-});
-
-essai('Verbes 3/4 et Grammaire : le mot de base est donne, la reponse conjuguee n est pas affichee', () => {
-  const l = getPratiqueList('verbes3').concat(getPratiqueList('verbes4'), getPratiqueList('grammaire'));
-  const sans = l.filter(v => !v.base);
-  if (sans.length > 1) throw new Error('entrees sans base : ' + sans.map(v => v.mot).join(','));
-  const x = l.find(v => v.mot === '書いたら');
-  if (x.base !== '書く' || !x.montrerSens) throw new Error('base de 書いたら');
-  const y = l.find(v => v.mot === '行かないつもりだ');
-  if (y.base !== '行く' || y.variante !== 'négatif') throw new Error('variante de 行かないつもりだ : ' + y.variante);
-  if (l.some(v => v.base === v.mot)) throw new Error('base identique a la reponse');
-});
 essai('Ecriture : resultat perso = somme des notes 10/5/0, sans enregistrement', () => {
   const r = calculerResultatEcriture([{ id: 'a', note: 10 }, { id: 'b', note: 5 }, { id: 'c', note: 0 }]);
   if (r.total !== 15 || r.max !== 30 || r.pct !== 50) throw new Error(JSON.stringify(r));
@@ -527,13 +388,6 @@ essai('retours du 05/10 : le meilleur resultat affiche est celui du classement (
   majMeilleurResultat(seul, seul.history[0]);
   if (seul.best.pct !== 90) throw new Error('sans session complete, on garde la meilleure');
 });
-essai('retours du 05/10 : 十分 en kanji ne sert plus pour les 10 minutes, heures en chiffres arabes', () => {
-  const h = getPratiqueList('heure');
-  if (h.some(v => v.mot === '十分' || /^[一二三四五六七八九十]+時$/.test(v.mot))) throw new Error('kanji restant dans heure');
-  const x = h.find(v => v.mot === '10分');
-  if (!x || x.lecture !== 'じゅっぷん') throw new Error('10分 attendu');
-  if (!h.find(v => v.mot === '4時' && v.lecture === 'よじ')) throw new Error('4時 = よじ');
-});
 essai('ecran de fin : correction complete, gains, progression et bouton recommencer', () => {
   const rec = htmlRecapReponses({ answers: [{ mot: '書', lecture: 'か', sens: 'écrire', userAnswer: 'か', points: 5, pct: 1 }, { mot: '読', lecture: 'よ', sens: 'lire', userAnswer: '', points: 0, pct: 0 }] });
   if (rec.indexOf('Correction complète') < 0 || rec.indexOf('recap-ok') < 0 || rec.indexOf('recap-bad') < 0) throw new Error('recap incomplet');
@@ -547,53 +401,6 @@ essai('Traduction : les cartes de semaine portent la couleur de palier', () => {
 });
 
 // Conjugaison (toutes les formes) et Expressions en て (traduction) -- 24/10/2026, listes de Paul.
-essai('Conjugaison : 4 verbes x 14 formes, reponses conformes au tableau de Paul', () => {
-  const l = getPratiqueList('conjugaison');
-  if (l.length !== 56) throw new Error('56 questions attendues, trouve ' + l.length);
-  ['書く', '食べる', 'する', '来る'].forEach(b => { if (l.filter(x => x.base === b).length !== 14) throw new Error('14 formes attendues pour ' + b); });
-  const att = {
-    '書く': { 'Poli (ます)': '書きます', 'Négatif (ない)': '書かない', 'Passé (た)': '書いた', 'Forme en て': '書いて', 'Condition en ば': '書けば', 'Condition en たら': '書いたら', 'Volitif (よう)': '書こう', 'Impératif': '書け', 'Prohibitif (な)': '書くな', 'Potentiel': '書ける', 'Passif': '書かれる', 'Factitif (faire faire)': '書かせる', 'Factitif passif (être forcé de)': '書かされる', 'Désir (たい)': '書きたい' },
-    '食べる': { 'Poli (ます)': '食べます', 'Négatif (ない)': '食べない', 'Passé (た)': '食べた', 'Forme en て': '食べて', 'Condition en ば': '食べれば', 'Condition en たら': '食べたら', 'Volitif (よう)': '食べよう', 'Impératif': '食べろ', 'Prohibitif (な)': '食べるな', 'Potentiel': '食べられる', 'Passif': '食べられる', 'Factitif (faire faire)': '食べさせる', 'Factitif passif (être forcé de)': '食べさせられる', 'Désir (たい)': '食べたい' },
-    'する': { 'Poli (ます)': 'します', 'Négatif (ない)': 'しない', 'Passé (た)': 'した', 'Forme en て': 'して', 'Condition en ば': 'すれば', 'Condition en たら': 'したら', 'Volitif (よう)': 'しよう', 'Impératif': 'しろ', 'Prohibitif (な)': 'するな', 'Potentiel': 'できる', 'Passif': 'される', 'Factitif (faire faire)': 'させる', 'Factitif passif (être forcé de)': 'させられる', 'Désir (たい)': 'したい' },
-    '来る': { 'Poli (ます)': '来ます|きます', 'Négatif (ない)': '来ない|こない', 'Passé (た)': '来た|きた', 'Forme en て': '来て|きて', 'Condition en ば': '来れば|くれば', 'Condition en たら': '来たら|きたら', 'Volitif (よう)': '来よう|こよう', 'Impératif': '来い|こい', 'Prohibitif (な)': '来るな|くるな', 'Potentiel': '来られる|こられる', 'Passif': '来られる|こられる', 'Factitif (faire faire)': '来させる|こさせる', 'Factitif passif (être forcé de)': '来させられる|こさせられる', 'Désir (たい)': '来たい|きたい' }
-  };
-  Object.keys(att).forEach(b => Object.keys(att[b]).forEach(forme => {
-    const x = l.find(y => y.base === b && y.sujet === forme);
-    if (!x) throw new Error(b + ' ' + forme + ' absent');
-    const [mot, lec] = att[b][forme].split('|');
-    if (x.mot !== mot || x.lecture !== (lec || mot.replace('書', 'か').replace('食', 'た'))) throw new Error(b + ' ' + forme + ' : ' + x.mot + '/' + x.lecture + ' au lieu de ' + mot + '/' + (lec || mot));
-    if (!x.baseLecture || !x.rappel || !x.note) throw new Error('champs manquants : ' + x.id);
-  }));
-  if (new Set(l.map(x => x.id)).size !== 56) throw new Error('ids dupliques');
-});
-
-essai('Expressions en て : 24 expressions a traduire en francais, correction tolerante', () => {
-  const l = getPratiqueList('expressions-te');
-  if (l.length !== 24) throw new Error('24 expressions attendues, trouve ' + l.length);
-  if (l.some(x => x.reponse !== 'sens' || !x.sens || !x.sujet || !x.rappel)) throw new Error('entree incomplete');
-  ['〜てください', '〜てもいい', '〜てはいけない', '〜なくてもいい', '〜なくてはいけない', '〜てあげる', '〜てくれる', '〜てもらう', '〜てさしあげる', '〜てくださる', '〜ていただく', '〜ている', '〜てある', '〜ておく', '〜てしまう', '〜てみる', '〜ていく', '〜てくる', '〜ても', '〜ては', '〜て', '〜ないで／〜なくて', '〜てから', '〜てほしい']
-    .forEach(m => { if (!l.some(x => x.mot === m)) throw new Error(m + ' absent'); });
-  const g = m => l.find(x => x.mot === m);
-  if (scoreSens('Essayer', g('〜てみる').sens).pct < 0.99) throw new Error('essayer refuse');
-  if (scoreSens('faites s\'il vous plait', g('〜てください').sens).pct < 0.99) throw new Error('ordre des mots / accents');
-  if (scoreSens('en cours', g('〜ている').sens).pct < 0.99) throw new Error('une alternative suffit');
-  if (scoreSens('manger', g('〜てみる').sens).pct > 0.5) throw new Error('mauvaise reponse acceptee');
-});
-
-essai('Grammaire A/B/C : 45 + 36 + 50 phrases a trous, un trou chacune, reponses en kana', () => {
-  [['gram1', 45], ['gram2', 36], ['gram3', 50]].forEach(([t, n]) => {
-    const l = getPratiqueList(t);
-    if (l.length !== n) throw new Error(t + ' : ' + n + ' attendues, trouve ' + l.length);
-    l.forEach(x => {
-      if (!x.cloze) throw new Error('cloze manquant : ' + x.id);
-      if ((x.mot.match(/___/g) || []).length !== 1) throw new Error('un seul trou attendu : ' + x.id);
-      if (!x.lecture || !x.sens || !x.sujet || !x.rappel) throw new Error('champs manquants : ' + x.id);
-      if (scoreAnswer(x.lecture.split('/')[0].trim(), x.lecture).pct < 0.99) throw new Error('reponse refusee : ' + x.id);
-    });
-    if (new Set(l.map(x => x.id)).size !== n) throw new Error('ids dupliques ' + t);
-  });
-});
-
 essai('Entrees a plusieurs mots (縁側、外側、内側...) : un seul des mots suffit', () => {
   const seed = JSON.parse(require('fs').readFileSync(__dirname + '/../seed-data.json', 'utf8'));
   const l = seed.vocab.filter(v => v.mot.includes('、'));
@@ -744,4 +551,60 @@ essai('Revision aleatoire : tirage dans les semaines choisies, libelle, reprise,
     if (quizSession.mode !== 'double' || quizSession.queue.length !== 90) throw new Error('tout');
     if (getValidInProgress('l0-s1', 1) !== null) throw new Error('semaine normale touchee');
   } finally { DB = ancien; quizSession = null; }
+});
+
+// ================= Tableau Grammaire (15/12/2026) =================
+essai('Grammaire : chaque test compte 15 questions, ids uniques, chaque theme dans une seule section', () => {
+  const vus = new Map();
+  GRAMMAIRE_SECTIONS.forEach(sec => sec.themes.forEach(t => {
+    if (vus.has(t)) throw new Error('theme dans deux sections : ' + t);
+    vus.set(t, sec.id);
+  }));
+  PRATIQUE_THEMES.forEach(t => {
+    if (!vus.has(t.id)) throw new Error('theme hors section : ' + t.id);
+    const n = getPratiqueList(t.id).length;
+    if (n !== 15) throw new Error(t.id + ' : ' + n + ' questions au lieu de 15');
+  });
+  const ids = new Set(PRATIQUE_VOCAB.map(v => v.id));
+  if (ids.size !== PRATIQUE_VOCAB.length) throw new Error('ids dupliques');
+});
+
+essai('Grammaire : sections Bases + S1 a S4 (Cursus) et N5 a N1 (JLPT), dans cet ordre', () => {
+  const cursus = GRAMMAIRE_SECTIONS.filter(s => s.onglet === 'cursus').map(s => s.id).join(',');
+  const jlpt = GRAMMAIRE_SECTIONS.filter(s => s.onglet === 'jlpt').map(s => s.id).join(',');
+  if (cursus !== 'bases,s1,s2,s3,s4') throw new Error('cursus : ' + cursus);
+  if (jlpt !== 'n5,n4,n3,n2,n1') throw new Error('jlpt : ' + jlpt);
+  if (GRAMMAIRE_SECTIONS.find(s => s.id === 's1').themes.length !== 11) throw new Error('S1 : un test par cours (11)');
+  if (GRAMMAIRE_SECTIONS.find(s => s.id === 's2').themes.length !== 11) throw new Error('S2 : un test par cours (11)');
+});
+
+essai('Grammaire : phrases a trous avec un seul trou, reponses en kana, phrase complete en note', () => {
+  const kana = /^[\u3040-\u30ffー・\/ ]+$/;
+  PRATIQUE_VOCAB.forEach(v => {
+    if (!kana.test(v.lecture)) throw new Error('reponse non kana : ' + v.id + ' ' + v.lecture);
+    if (v.cloze) {
+      if (v.mot.split('___').length !== 2) throw new Error('un seul trou attendu : ' + v.id);
+      const rep = v.lecture.split('/')[0];
+      if (!v.note || v.note.indexOf(v.mot.replace('___', rep)) < 0) throw new Error('phrase complete absente : ' + v.id);
+    }
+    if (v.base && v.base === v.mot) throw new Error('la base ne doit pas etre la reponse : ' + v.id);
+  });
+});
+
+essai('Grammaire : quelques reponses cles (formes et particules)', () => {
+  const t = (id, mot) => getPratiqueList(id).find(v => v.mot === mot);
+  const a = t('n4-1', '来られる');
+  if (!a || a.lecture !== 'こられる' || a.base !== '来る') throw new Error('potentiel de 来る');
+  const b = t('n5-2', 'よくない');
+  if (!b || b.base !== 'いい') throw new Error('negatif de いい');
+  if (scoreAnswer('ぐらい', 'ぐらい/くらい').pct < 0.99 || scoreAnswer('くらい', 'ぐらい/くらい').pct < 0.99) throw new Error('les deux variantes doivent passer');
+});
+
+essai('Grammaire : cartes filtrees par section, libelle en questions, session de 15', () => {
+  DB = baseDB();
+  const html = buildPratiqueCardsHtml('review-week-card', 'r', ['n5-1', 'n5-2']);
+  if ((html.match(/data-theme="/g) || []).length !== 2) throw new Error('2 cartes attendues');
+  if (html.indexOf('15 questions') < 0) throw new Error('libelle 15 questions attendu');
+  startPratiqueQuiz('s1-c01');
+  if (quizSession.queue.length !== 15) throw new Error('15 questions attendues : ' + quizSession.queue.length);
 });
