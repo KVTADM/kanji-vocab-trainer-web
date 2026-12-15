@@ -64,6 +64,7 @@ function enregistrerHistoriqueSession(db, session, mode, resultat) {
     filtre: session.verbeFilter || 'tous',
     reponses
   };
+  if (session.aleatoire && session.aleatoire.label) entree.libelle = 'Révision aléatoire · ' + session.aleatoire.label;
   db.historiqueReponses = [entree].concat(db.historiqueReponses || []).slice(0, HISTORIQUE_MAX_SESSIONS);
   return entree;
 }
@@ -125,7 +126,7 @@ function htmlSessionsHistorique() {
     return `<li class="hist-session hist-session--${classe}">
       <button type="button" class="hist-session__tete" data-hist-ouvrir="${escapeHtml(e.date)}" aria-expanded="${ouverte}">
         <span class="hist-session__mode">${escapeHtml(HISTORIQUE_MODES[e.mode] || e.mode)}</span>
-        <span class="hist-session__semaine">${escapeHtml(libelleSemaine(e.semesterId, e.week))}${e.filtre && e.filtre !== 'tous' ? ' · mots filtrés' : ''}</span>
+        <span class="hist-session__semaine">${escapeHtml(e.libelle || libelleSemaine(e.semesterId, e.week))}${e.filtre && e.filtre !== 'tous' ? ' · mots filtrés' : ''}</span>
         <span class="hist-session__pct">${formatPct(e.pct)} ${badgeDiffHistorique(e.difficulte)}</span>
         <span class="hist-session__meta">${e.dureeMs != null ? (formatDuree(e.dureeMs) || '') + ' · ' : ''}${escapeHtml(dateCourte(e.date))}</span>
       </button>

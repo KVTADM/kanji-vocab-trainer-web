@@ -724,6 +724,7 @@ function ajouterCroixPanneau(aside) {
 
 function ajouterClassementResultat(container, mode, semesterId, week) {
   if (!window.accountUser || !container || typeof document === 'undefined') return;
+  if (semesterId === 'aleatoire') return; // revision aleatoire : pas de classement de semaine
   const boite = container.querySelector('.kvt-result');
   if (!boite || (boite.parentElement && boite.parentElement.classList.contains('kvt-result-page'))) return;
   const page = document.createElement('div');

@@ -4248,3 +4248,81 @@ button.primary:focus-visible, button.secondary:focus-visible, button.danger:focu
 .phrase-exemple__sous .phrase-exemple__tr { font-size: 13px; }
 .phrase-exemple__mot { background: none; color: var(--warn-bright); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; text-decoration-color: color-mix(in srgb, var(--warn-bright) 55%, transparent); }
 .phrase-exemple__mot rt { color: var(--warn-bright); font-weight: 400; }
+
+/* ---------- Sélection aléatoire du tableau de bord (15/12/2026) ---------- */
+.table-bascule-row { flex-wrap: wrap; align-items: center; gap: 10px; }
+.btn-aleatoire {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel-alt); color: var(--ink); font: inherit; font-weight: 700;
+  font-size: 13.5px; cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+}
+.btn-aleatoire:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+.btn-aleatoire:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.btn-aleatoire.actif { background: linear-gradient(135deg, var(--accent-bright), var(--accent)); border-color: transparent; color: var(--sur-accent); }
+.btn-aleatoire--reprise { border-color: var(--accent); color: var(--accent-bright); font-weight: 600; }
+
+.sel-semestre {
+  display: inline-flex; align-items: center; gap: 8px; margin-left: auto; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.sel-semestre:hover { border-color: var(--accent-bright); color: var(--ink); }
+.sel-semestre:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.sel-semestre__case { position: relative; width: 15px; height: 15px; border-radius: 4px; border: 2px solid currentColor; flex: none; }
+.sel-semestre--tout { border-color: var(--accent-bright); color: var(--accent-bright); }
+.sel-semestre--tout .sel-semestre__case { background: var(--accent-bright); border-color: var(--accent-bright); }
+.sel-semestre--tout .sel-semestre__case::after { content: ''; position: absolute; left: 3px; top: 0; width: 4px; height: 8px; border: solid var(--panel); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sel-semestre--partiel { color: var(--ink); }
+.sel-semestre--partiel .sel-semestre__case::after { content: ''; position: absolute; left: 2px; right: 2px; top: 4.5px; height: 2px; background: currentColor; border-radius: 1px; }
+.sel-semestre__compte { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.week-card--selectionnable .week-stats { display: none; }
+.week-card--selectionnable:hover { transform: none; }
+.week-sel-coche {
+  position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--muted-dim); background: var(--panel); transition: background .15s, border-color .15s;
+}
+.week-card.week-card--selectionnee {
+  border-color: var(--accent-bright); border-top-color: var(--accent-bright);
+  box-shadow: 0 0 0 2px var(--accent-bright) inset;
+  background: color-mix(in srgb, var(--accent-bright) 14%, var(--panel-alt));
+}
+.week-card--selectionnee .week-sel-coche { background: var(--accent-bright); border-color: var(--accent-bright); }
+.week-card--selectionnee .week-sel-coche::after {
+  content: ''; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px;
+  border: solid var(--panel); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.week-card--selectionnable:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+
+.aleatoire-espace { height: 96px; }
+.aleatoire-barre {
+  position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: min(640px, calc(100% - 32px)); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 16px; background: var(--panel);
+  border: 1px solid var(--accent-bright); box-shadow: 0 12px 32px rgba(0, 0, 0, .4);
+}
+.aleatoire-barre__info { font-size: 14px; color: var(--muted); min-width: 0; }
+.aleatoire-barre__info strong { color: var(--ink); }
+.aleatoire-barre__actions { display: flex; gap: 8px; margin-left: auto; }
+.aleatoire-barre__actions button[disabled] { opacity: .45; cursor: not-allowed; }
+
+.aleatoire-resume { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.aleatoire-nombre { margin: 14px 0 4px; }
+.aleatoire-nombre__choix { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chip-nombre { position: relative; cursor: pointer; }
+.chip-nombre input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.chip-nombre span {
+  display: inline-flex; justify-content: center; min-width: 54px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel-alt); color: var(--ink); font-weight: 700; font-size: 14px;
+  transition: border-color .15s, background .15s;
+}
+.chip-nombre:hover span { border-color: var(--accent-bright); }
+.chip-nombre input:checked + span { background: linear-gradient(135deg, var(--accent-bright), var(--accent)); border-color: transparent; color: var(--sur-accent); }
+.chip-nombre input:focus-visible + span { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.aleatoire-note { font-size: 12px; color: var(--muted); margin: 4px 0 14px; line-height: 1.5; }
+@media (max-width: 520px) {
+  .aleatoire-barre { padding: 10px 12px; }
+  .aleatoire-barre__actions { width: 100%; }
+  .aleatoire-barre__actions button { flex: 1; }
+}

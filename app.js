@@ -17,6 +17,8 @@ let reviewVerbeFilter = 'tous'; // 'tous' | 'sans_verbe' | 'verbe_seul' — filt
 // Vue du tableau : 'voc' (scores Vocabulaire) ou 'trad' (scores Traduction) — bouton sous la barre d'XP.
 let dashboardTable = (() => { try { return localStorage.getItem('kvtDashboardTable') === 'trad' ? 'trad' : 'voc'; } catch (e) { return 'voc'; } })();
 let dashboardMode = 'cursus';  // 'cursus' (S0-S6) ou 'jlpt' (modules JLPT) — bascule en haut à droite de l'Accueil
+let selectionAleatoire = null; // Set des cles 'semestre|semaine' choisies en mode « Sélection aléatoire » du tableau de bord (null = mode inactif)
+let modalAleatoireOuverte = false; // fenetre de lancement d'une revision aleatoire
 let modalSemaineOuverte = null; // { semesterId, week } — modale de choix ouverte sur une carte du Tableau de bord (09/09/2026), voir renderDashboard()
 let modalMotsMasquesOuvert = false; // modale "Mots masqués" ouverte depuis Vocabulaire (17/09/2026), voir renderVocab()
 let modalTraceListe = null; // kanji de la semaine parcourue (page Vocabulaire) : permet les fleches precedent/suivant dans la modale de trace, ou null (pas de navigation)
@@ -319,6 +321,7 @@ function getProverbOfDay() {
 
 // ---------- Aides sur les données ----------
 function getSemester(id) {
+  if (id === ALEATOIRE_ID) return { id: ALEATOIRE_ID, label: 'Révision aléatoire', weeks: 0 };
   return DB.settings.semesters.find(s => s.id === id);
 }
 function weekKey(semesterId, week) {
@@ -364,6 +367,57 @@ function motsMasquesDetails() {
 function getVocabForWeek(semesterId, week) {
   const groupIds = new Set(getKanjiGroupsForWeek(semesterId, week).map(g => g.id));
   return DB.vocab.filter(v => groupIds.has(v.kanjiGroupId) && !estMotMasque(v.id));
+}
+
+// ---------- Revision aleatoire (15/12/2026, demande de Paul) ----------
+// Depuis le tableau de bord : on choisit des semaines ou des semestres entiers, puis un mode et un nombre de
+// questions (25/50/75/100/tout) tirees au hasard dans ce vocabulaire. La session reutilise les modes existants
+// avec un pseudo-semestre 'aleatoire' (semaine 0) et compte comme « non classee » : resultat, historique, XP et
+// pieces comme les autres tests, mais ni record de semaine ni classement de classe.
+const ALEATOIRE_ID = 'aleatoire';
+const ALEATOIRE_NOMBRES = [25, 50, 75, 100];
+function poolAleatoire(cles) {
+  const vus = new Set(), ids = [];
+  (cles || []).forEach(c => {
+    const [s, w] = String(c).split('|');
+    getVocabForWeek(s, parseInt(w, 10)).forEach(v => { if (!vus.has(v.id)) { vus.add(v.id); ids.push(v.id); } });
+  });
+  return ids;
+}
+function semainesAvecMots(semesterId) {
+  const sem = DB.settings.semesters.find(s => s.id === semesterId);
+  const out = [];
+  if (sem) for (let w = 1; w <= sem.weeks; w++) if (getVocabForWeek(sem.id, w).length) out.push(w);
+  return out;
+}
+// « Semestre 1 Débutant + Semestre 2 Débutant S3, S5 » ; resume court si la liste est trop longue.
+function libelleSelectionAleatoire(cles) {
+  const parSem = new Map();
+  (cles || []).forEach(c => { const [s, w] = String(c).split('|'); if (!parSem.has(s)) parSem.set(s, []); parSem.get(s).push(parseInt(w, 10)); });
+  const morceaux = [];
+  let nbSemaines = 0;
+  DB.settings.semesters.forEach(sem => {
+    const choisies = (parSem.get(sem.id) || []).filter(w => getVocabForWeek(sem.id, w).length).sort((a, b) => a - b);
+    if (!choisies.length) return;
+    nbSemaines += choisies.length;
+    const prefixe = sem.id.startsWith('jlpt') ? 'C' : 'S';
+    const toutes = semainesAvecMots(sem.id);
+    morceaux.push(choisies.length === toutes.length ? sem.label : sem.label + ' ' + choisies.map(w => prefixe + w).join(', '));
+  });
+  const texte = morceaux.join(' + ');
+  if (texte.length <= 70) return texte;
+  return morceaux.length + ' semestres · ' + nbSemaines + ' semaine' + (nbSemaines > 1 ? 's' : '');
+}
+function titreSemaineSession(s) {
+  if (s && s.aleatoire) return 'Révision aléatoire · ' + s.aleatoire.label;
+  const sem = s ? getSemester(s.semesterId) : null;
+  return (sem ? sem.label : '') + ' Semaine ' + (s ? s.week : '');
+}
+// File d'une sauvegarde de revision aleatoire : valable tant que ses mots existent encore.
+function repriseAleatoireValide(saved) {
+  if (!saved || !Array.isArray(saved.queue) || !saved.queue.length || saved.index >= saved.queue.length) return null;
+  const ids = new Set(DB.vocab.map(v => v.id));
+  return saved.queue.every(id => ids.has(id)) ? saved : null;
 }
 
 // Indice anti-confusion en mode Ecriture (tache #14, demande de Paul) :
@@ -646,6 +700,12 @@ function nbEssais(entry, mode, semesterId, week) {
 function recommencerSessionEnCours(sansCompter) {
   const q = quizSession;
   if (!q) return;
+  if (q.aleatoire) {
+    startAleatoire(q.aleatoire.mode, q.aleatoire.cles, q.aleatoire.nombre); // nouveau tirage, memes reglages
+    renderReview();
+    if (!sansCompter) showToast('Nouveau tirage aléatoire');
+    return;
+  }
   const nonClasse = !!q.nonClasse;
   if (nonClasse) sansCompter = true; // un entraînement libre ne compte pas comme essai au classement
   const filtre = q.verbeFilter || 'tous';
@@ -1140,6 +1200,7 @@ function getValidInProgress(semesterId, week) {
   if (!DB.inProgress) return null;
   const saved = DB.inProgress[weekKey(semesterId, week)];
   if (!saved || !Array.isArray(saved.queue) || !Array.isArray(saved.answers)) return null;
+  if (semesterId === ALEATOIRE_ID) return repriseAleatoireValide(saved); // file tiree au hasard : pas de semaine a comparer
   // Le filtre "avec/sans verbe de base" (09/09/2026) actif au démarrage de
   // la session est celui qui compte ici, pas le filtre courant du picker —
   // sinon une reprise après avoir changé le filtre serait à tort jugée
@@ -1172,6 +1233,7 @@ function saveInProgress() {
 }
 
 function clearInProgress(semesterId, week) {
+  if (semesterId === ALEATOIRE_ID) DB.aleatoireEnCours = null;
   if (DB.inProgress) delete DB.inProgress[weekKey(semesterId, week)];
 }
 
@@ -1218,7 +1280,7 @@ function htmlExtrasResultat(s, entry) {
   if (g && (g.xp || g.pieces)) h += `<div class="kvt-result__gains">+${g.xp || 0} XP · +${g.pieces || 0} pièces</div>`;
   if (s && s.nonClasse) {
     const st = s.semesterId ? statsEntrainements(s.semesterId, s.week, s.mode || 'vocab') : null;
-    if (st) h += `<div class="kvt-result__progression">Tes entraînements non classés sur cette semaine : ${st.n} session${st.n > 1 ? 's' : ''} · meilleur ${formatPct(st.meilleur)} · dernier ${formatPct(st.dernier)}</div>`;
+    if (st) h += `<div class="kvt-result__progression">${s && s.aleatoire ? 'Tes révisions aléatoires' : 'Tes entraînements non classés sur cette semaine'} : ${st.n} session${st.n > 1 ? 's' : ''} · meilleur ${formatPct(st.meilleur)} · dernier ${formatPct(st.dernier)}</div>`;
     return h;
   }
   const hist = (entry && entry.history) || [];
@@ -2251,6 +2313,142 @@ function afficherVersionDeploiement() {
     .catch(() => {});
 }
 
+// ---------- Sélection aléatoire du tableau de bord (15/12/2026) ----------
+const ICONE_DE_ALEATOIRE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>';
+function htmlBoutonsAleatoire() {
+  if (dashboardMode === 'special') return '';
+  const r = selectionAleatoire ? null : repriseAleatoire();
+  return `<button type="button" class="btn-aleatoire ${selectionAleatoire ? 'actif' : ''}" id="btnSelectionAleatoire" aria-pressed="${selectionAleatoire ? 'true' : 'false'}">${ICONE_DE_ALEATOIRE}<span>${selectionAleatoire ? 'Annuler la sélection' : 'Sélection aléatoire'}</span></button>`
+    + (r ? `<button type="button" class="btn-aleatoire btn-aleatoire--reprise" id="btnRepriseAleatoire" title="${escapeHtml(r.meta.label)}">Reprendre · ${escapeHtml(LIBELLES_MODES_ALEATOIRE[r.meta.mode] || '')} ${r.saved.index}/${r.saved.queue.length}</button>` : '');
+}
+function htmlSelSemestreAleatoire(sem) {
+  const ws = semainesAvecMots(sem.id);
+  if (!ws.length) return '';
+  const n = ws.filter(w => selectionAleatoire.has(sem.id + '|' + w)).length;
+  const etat = n === ws.length ? 'tout' : (n ? 'partiel' : 'aucun');
+  return `<button type="button" class="sel-semestre sel-semestre--${etat}" data-sel-semestre="${sem.id}" aria-pressed="${etat === 'tout' ? 'true' : 'false'}"><span class="sel-semestre__case" aria-hidden="true"></span>Tout le semestre${etat === 'partiel' ? ` <span class="sel-semestre__compte">${n}/${ws.length}</span>` : ''}</button>`;
+}
+function htmlSelectionAleatoireBarre() {
+  if (!selectionAleatoire || modalAleatoireOuverte) return '';
+  const cles = [...selectionAleatoire];
+  const nbMots = poolAleatoire(cles).length;
+  const nb = cles.length;
+  return `<div class="aleatoire-espace" aria-hidden="true"></div>
+    <div class="aleatoire-barre" role="region" aria-label="Sélection aléatoire">
+      <div class="aleatoire-barre__info">${nb ? `<strong>${nb} semaine${nb > 1 ? 's' : ''}</strong> · ${nbMots} mots` : 'Touche des semaines, ou « Tout le semestre », pour composer ta révision.'}</div>
+      <div class="aleatoire-barre__actions">
+        <button type="button" class="secondary" id="btnAleaAnnuler">Annuler</button>
+        <button type="button" class="primary" id="btnAleaContinuer" ${nbMots ? '' : 'disabled'}>Continuer</button>
+      </div>
+    </div>`;
+}
+function htmlModalAleatoire() {
+  if (!modalAleatoireOuverte || !selectionAleatoire || !selectionAleatoire.size) return '';
+  const cles = [...selectionAleatoire];
+  const nbMots = poolAleatoire(cles).length;
+  const r = repriseAleatoire();
+  const choix = ALEATOIRE_NOMBRES.filter(n => n < nbMots);
+  const defaut = choix.includes(25) ? '25' : 'tout';
+  const modeDefaut = dashboardTable === 'trad' ? 'traduction' : 'vocab';
+  const diffActuelle = DB.settings.hardcoreMode ? 'difficile' : (DB.settings.spectralMode ? 'facile' : 'normal');
+  return `
+    <div class="modal-backdrop" id="modalAleatoireBackdrop">
+      <div class="modal-box modal-box--semaine modal-box--aleatoire" role="dialog" aria-modal="true" aria-labelledby="titreModalAleatoire">
+        <div class="modal-tete modal-tete--semaine">
+          <h3 id="titreModalAleatoire"><span class="modal-semestre">${escapeHtml(libelleSelectionAleatoire(cles))}</span><span class="modal-semaine-titre">Révision aléatoire</span></h3>
+          <button class="modal-fermer" id="btnFermerModalAleatoire" title="Fermer" aria-label="Fermer">✕</button>
+        </div>
+        <div class="aleatoire-resume">${cles.length} semaine${cles.length > 1 ? 's' : ''} · ${nbMots} mots, questions tirées au hasard</div>
+        ${r ? `
+          <div class="modal-reprise">
+            <div>Révision aléatoire en cours (${escapeHtml(LIBELLES_MODES_ALEATOIRE[r.meta.mode] || '')}) : ${r.saved.index}/${r.saved.queue.length} questions · ${r.saved.totals.points} pts gagnés</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(r.meta.label)}</div>
+            <button class="primary" id="btnContinuerAleatoire" style="margin-top:8px;">Continuer cette révision</button>
+          </div>
+          <div class="modal-separateur">Ou lancer un nouveau tirage :</div>` : ''}
+        <div class="filtre-mode filtre-mode--aide">
+          ${[
+            ['vocab', 'Vocabulaire', "On te montre le mot japonais : tu écris sa lecture en kana."],
+            ['ecriture', 'Écriture', "On te montre la lecture : tu écris le kanji sur papier, puis tu te corriges toi-même. Pas de note."],
+            ['traduction', 'Traduction', "On te donne le sens en français : tu réponds en kanji ou en kana."],
+            ['double', 'Double réponse', "Pour chaque mot, tu donnes à la fois la lecture (kana) et le sens (français)."]
+          ].map(([val, lib, aide]) => `
+            <label class="mode-choix"><input type="radio" name="aleaMode" value="${val}" ${val === modeDefaut ? 'checked' : ''}>
+              <span class="mode-choix__txt"><b>${lib}</b></span><span class="aide-bulle" tabindex="0" role="button" aria-label="Explication : ${escapeHtml(lib)}" data-aide="${escapeHtml(aide)}">i</span>
+            </label>`).join('')}
+        </div>
+        <div class="aleatoire-nombre">
+          <div class="difficulte-modal__titre">Nombre de questions</div>
+          <div class="aleatoire-nombre__choix" role="radiogroup" aria-label="Nombre de questions">
+            ${choix.map(n => `<label class="chip-nombre"><input type="radio" name="aleaNombre" value="${n}" ${String(n) === defaut ? 'checked' : ''}><span>${n}</span></label>`).join('')}
+            <label class="chip-nombre"><input type="radio" name="aleaNombre" value="tout" ${defaut === 'tout' ? 'checked' : ''}><span>Tout (${nbMots})</span></label>
+          </div>
+        </div>
+        <div class="difficulte-modal">
+          <div class="difficulte-modal__titre">Difficulté</div>
+          <div class="difficulte-modal__choix">${[
+            ['facile', 'Facile', "Un bouton 👁 montre la réponse ; un mot aidé rapporte 0 point."],
+            ['normal', 'Normal', "Correction après chaque mot."],
+            ['difficile', 'Difficile', "Hardcore : aucune correction avant la fin de la session."]
+          ].map(([val, lib, aide]) => `
+            <label class="mode-choix"><input type="radio" name="aleaDifficulte" value="${val}" ${diffActuelle === val ? 'checked' : ''}>
+              <span class="mode-choix__txt"><b>${lib}</b></span><span class="aide-bulle" tabindex="0" role="button" aria-label="Explication : ${escapeHtml(lib)}" data-aide="${escapeHtml(aide)}">i</span>
+            </label>`).join('')}</div>
+        </div>
+        <div class="aleatoire-note">Révision non classée : ton résultat, l'historique, l'expérience et les pièces comptent, mais pas le classement de la classe.</div>
+        <button class="primary" id="btnDemarrerAleatoire">${r ? 'Lancer un nouveau tirage' : 'Lancer la révision'}</button>
+      </div>
+    </div>`;
+}
+function brancherAleatoireDashboard() {
+  const b = $('#btnSelectionAleatoire');
+  if (b) b.addEventListener('click', () => {
+    selectionAleatoire = selectionAleatoire ? null : new Set();
+    modalAleatoireOuverte = false;
+    modalSemaineOuverte = null;
+    renderDashboard();
+  });
+  const br = $('#btnRepriseAleatoire');
+  if (br) br.addEventListener('click', () => { if (reprendreAleatoire()) switchView('review'); });
+  $$('[data-sel-semestre]').forEach(bt => bt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!selectionAleatoire) return;
+    const id = bt.dataset.selSemestre;
+    const ws = semainesAvecMots(id);
+    const tout = ws.every(w => selectionAleatoire.has(id + '|' + w));
+    ws.forEach(w => { if (tout) selectionAleatoire.delete(id + '|' + w); else selectionAleatoire.add(id + '|' + w); });
+    renderDashboard();
+  }));
+  const an = $('#btnAleaAnnuler');
+  if (an) an.addEventListener('click', () => { selectionAleatoire = null; renderDashboard(); });
+  const co = $('#btnAleaContinuer');
+  if (co) co.addEventListener('click', () => { modalAleatoireOuverte = true; renderDashboard(); });
+  if (!$('#modalAleatoireBackdrop')) return;
+  const fermer = () => { modalAleatoireOuverte = false; renderDashboard(); };
+  $('#btnFermerModalAleatoire').addEventListener('click', fermer);
+  $('#modalAleatoireBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalAleatoireBackdrop') fermer(); });
+  brancherAideBulles();
+  const cont = $('#btnContinuerAleatoire');
+  if (cont) cont.addEventListener('click', () => {
+    if (!reprendreAleatoire()) return;
+    selectionAleatoire = null; modalAleatoireOuverte = false;
+    switchView('review');
+  });
+  $('#btnDemarrerAleatoire').addEventListener('click', () => {
+    const mode = ($('input[name="aleaMode"]:checked') || {}).value || 'vocab';
+    const nb = ($('input[name="aleaNombre"]:checked') || {}).value || 'tout';
+    const diff = $('input[name="aleaDifficulte"]:checked');
+    if (diff) {
+      DB.settings.hardcoreMode = diff.value === 'difficile';
+      DB.settings.spectralMode = diff.value === 'facile';
+    }
+    const cles = [...selectionAleatoire];
+    selectionAleatoire = null; modalAleatoireOuverte = false;
+    startAleatoire(mode, cles, nb === 'tout' ? 0 : parseInt(nb, 10));
+    switchView('review');
+  });
+}
+
 function renderDashboard() {
   // Bascule Cursus / JLPT : n'affecte que la grille des semestres plus bas,
   // le proverbe et la bannière de reprise restent visibles dans tous les cas.
@@ -2284,7 +2482,7 @@ function renderDashboard() {
   // tableau de bord — la première chose vue à l'ouverture de l'app.
   if (typeof widgetGamification === 'function') html += widgetGamification();
   html += `<div class="table-bascule-row"><button type="button" class="table-bascule table-bascule--${dashboardTable}" id="btnBasculeTable" aria-label="Basculer entre le tableau Vocabulaire et le tableau Traduction" title="Changer de tableau">
-    <span class="table-bascule__opt ${dashboardTable === 'voc' ? 'actif' : ''}">Voc</span><span class="table-bascule__opt ${dashboardTable === 'trad' ? 'actif' : ''}">Trad</span></button></div>`;
+    <span class="table-bascule__opt ${dashboardTable === 'voc' ? 'actif' : ''}">Voc</span><span class="table-bascule__opt ${dashboardTable === 'trad' ? 'actif' : ''}">Trad</span></button>${htmlBoutonsAleatoire()}</div>`;
 
   // Nouveautés (#21/#23, rang 5) : aperçu compact avec un lien vers sa page
   // complète. Chargé en asynchrone (données Supabase) ; le contenu
@@ -2411,6 +2609,7 @@ function renderDashboard() {
           <button class="semestre-toggle" type="button" data-toggle-semestre="${sem.id}" aria-expanded="${replie ? 'false' : 'true'}" title="${replie ? 'Déplier' : 'Replier'} ce semestre">${replie ? '▸' : '▾'}</button>
           <h3>${escapeHtml(sem.label)}${sem.importe ? ` <span class="semestre-origine">importé de ${escapeHtml(sem.auteur || 'quelqu\'un')}</span>` : ''}</h3>
         </div>
+        ${selectionAleatoire ? htmlSelSemestreAleatoire(sem) : ''}
       </div>
       ${replie ? '' : '<div class="week-grid">'}`;
     if (!replie) for (let w = 1; w <= sem.weeks; w++) {
@@ -2428,7 +2627,8 @@ function renderDashboard() {
       const typeTagProgress = saved
         ? `<span class="week-type-tag">${escapeHtml(libelleFiltreMots(saved.verbeFilter))}</span>` : '';
       html += `
-        <div class="week-card ${vocabList.length === 0 ? 'empty' : ''} ${entry ? classePalierPct(entry.best.pct) : ''} ${entry && entry.best.difficulte === 'difficile' ? 'week-card--hardcore' : ''}" data-sem="${sem.id}" data-week="${w}">
+        <div class="week-card ${vocabList.length === 0 ? 'empty' : ''} ${entry ? classePalierPct(entry.best.pct) : ''} ${entry && entry.best.difficulte === 'difficile' ? 'week-card--hardcore' : ''}${selectionAleatoire && vocabList.length ? ' week-card--selectionnable' + (selectionAleatoire.has(sem.id + '|' + w) ? ' week-card--selectionnee' : '') : ''}" data-sem="${sem.id}" data-week="${w}"${selectionAleatoire && vocabList.length ? ` role="checkbox" aria-checked="${selectionAleatoire.has(sem.id + '|' + w) ? 'true' : 'false'}" tabindex="0"` : ''}>
+          ${selectionAleatoire && vocabList.length ? '<span class="week-sel-coche" aria-hidden="true"></span>' : ''}
           <div class="week-num">${unitPrefix}${w}</div>
           <div class="week-meta">${groups.length} kanji · ${vocabList.length} mots</div>
           ${vocabList.length ? htmlStatsSurvol(unitPrefix + w, entry, dashboardTable === 'trad' ? null : statsEntrainements(sem.id, w), groups.length, vocabList.length) : ''}
@@ -2437,7 +2637,7 @@ function renderDashboard() {
             <div class="week-progress-bar"><div class="week-progress-fill" style="width:${Math.round((saved.index / saved.queue.length) * 100)}%"></div></div>
             <div class="week-progress-label">
               ${saved.index}/${saved.queue.length} mots · ${saved.totals.points} pts gagnés ${typeTagProgress}
-              <button class="week-restart-btn" data-sem="${sem.id}" data-week="${w}" title="Recommencer cette semaine">↺ Recommencer</button>
+              ${selectionAleatoire ? '' : `<button class="week-restart-btn" data-sem="${sem.id}" data-week="${w}" title="Recommencer cette semaine">↺ Recommencer</button>`}
             </div>
           ` : ''}
         </div>
@@ -2544,9 +2744,11 @@ function renderDashboard() {
     `;
   }
 
+  if (dashboardMode !== 'special') html += htmlSelectionAleatoireBarre() + htmlModalAleatoire();
   $('#view-dashboard').innerHTML = html;
   renderAllAdSlots();
   afficherVersionDeploiement();
+  brancherAleatoireDashboard();
   if (typeof chargerNouveautesAccueil === 'function') chargerNouveautesAccueil();
   if (typeof wireWidgetCadeau === 'function') wireWidgetCadeau();
 
@@ -2598,8 +2800,19 @@ function renderDashboard() {
   });
 
   $$('.week-card').forEach(el => {
+    // Mode « Sélection aléatoire » : la carte se coche / décoche au lieu d'ouvrir la semaine (clavier : Entrée ou Espace).
+    if (selectionAleatoire) el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
     el.addEventListener('click', () => {
       const sem = el.dataset.sem, w = parseInt(el.dataset.week, 10);
+      if (selectionAleatoire) {
+        if (!getVocabForWeek(sem, w).length) return;
+        const cle = sem + '|' + w;
+        if (selectionAleatoire.has(cle)) selectionAleatoire.delete(cle); else selectionAleatoire.add(cle);
+        renderDashboard();
+        const retour = document.querySelector(`.week-card[data-sem="${sem}"][data-week="${w}"]`);
+        if (retour) retour.focus({ preventScroll: true });
+        return;
+      }
       const vocabList = getVocabForWeek(sem, w);
       if (vocabList.length === 0) {
         browsingWeek = { semesterId: sem, week: w };
@@ -3096,6 +3309,44 @@ function startQuiz(semesterId, week, forceRestart, verbeFilter) {
   };
 }
 
+// ---------- Revision aleatoire : demarrage et reprise ----------
+// mode : 'vocab' | 'traduction' | 'double' | 'ecriture' ; cles : ['semestre|semaine', ...] ; nombre : questions voulues.
+function startAleatoire(mode, cles, nombre) {
+  const pool = poolAleatoire(cles);
+  const n = Math.max(1, Math.min(Number(nombre) || pool.length, pool.length));
+  const queue = shuffle(pool).slice(0, n);
+  // Une seule revision aleatoire en cours a la fois, tous modes confondus.
+  clearInProgress(ALEATOIRE_ID, 0); clearTraductionInProgress(ALEATOIRE_ID, 0); clearDoubleInProgress(ALEATOIRE_ID, 0);
+  if (mode === 'traduction') startTraductionQuiz(ALEATOIRE_ID, 0, true, 'tous');
+  else if (mode === 'double') startDoubleQuiz(ALEATOIRE_ID, 0, true, 'tous');
+  else if (mode === 'ecriture') startEcritureQuiz(ALEATOIRE_ID, 0, 'tous');
+  else startQuiz(ALEATOIRE_ID, 0, true, 'tous');
+  quizSession.queue = queue;
+  if (quizSession.totals) quizSession.totals.maxPoints = queue.length * DB.settings.pointsPerWord;
+  quizSession.nonClasse = true;
+  quizSession.aleatoire = { mode: mode || 'vocab', cles: (cles || []).slice(), nombre: Number(nombre) || n, label: libelleSelectionAleatoire(cles) };
+  DB.aleatoireEnCours = mode === 'ecriture' ? null : quizSession.aleatoire;
+  persist();
+}
+function repriseAleatoire() {
+  const m = DB.aleatoireEnCours;
+  if (!m) return null;
+  const saved = m.mode === 'traduction' ? getValidTraductionInProgress(ALEATOIRE_ID, 0)
+    : m.mode === 'double' ? getValidDoubleInProgress(ALEATOIRE_ID, 0) : getValidInProgress(ALEATOIRE_ID, 0);
+  return saved ? { meta: m, saved } : null;
+}
+function reprendreAleatoire() {
+  const r = repriseAleatoire();
+  if (!r) return false;
+  if (r.meta.mode === 'traduction') startTraductionQuiz(ALEATOIRE_ID, 0, false);
+  else if (r.meta.mode === 'double') startDoubleQuiz(ALEATOIRE_ID, 0, false);
+  else startQuiz(ALEATOIRE_ID, 0, false);
+  quizSession.nonClasse = true;
+  quizSession.aleatoire = r.meta;
+  return true;
+}
+const LIBELLES_MODES_ALEATOIRE = { vocab: 'Vocabulaire', traduction: 'Traduction', double: 'Double réponse', ecriture: 'Écriture' };
+
 // ---------- Modale de trace des traits (tache #13, rang 4) ----------
 // Ouvrable depuis "Kanji seul" (revele) et depuis Vocabulaire (fiche kanji).
 // Un seul jeu de fonctions partage par les deux vues : modalTraceKanji
@@ -3419,7 +3670,7 @@ function renderKanjiQuizView(container) {
       ? `<div class="kvt-result__badge">Record — nouveau meilleur score</div>`
       : (prevBest !== null ? `<div class="kvt-result__badge">Meilleur score : ${formatPct(prevBest)}</div>` : '');
     container.innerHTML = `
-      <h2>Kanji seul — ${escapeHtml(semLabel)} Semaine ${quizSession.week}</h2>
+      <h2>Kanji seul — ${escapeHtml(titreSemaineSession(quizSession))}</h2>
       <div class="kvt-result kvt-result--${etat}">
         ${badge}
         <div class="kvt-result__pct">${formatPct(pct)}</div>
@@ -3449,7 +3700,7 @@ function renderKanjiQuizView(container) {
   const labelType = item.type === 'onyomi' ? 'Onyomi (lecture chinoise, katakana)' : 'Kunyomi (lecture japonaise, hiragana)';
 
   container.innerHTML = `
-    <h2>Kanji seul — ${getSemester(quizSession.semesterId).label} Semaine ${quizSession.week}</h2>
+    <h2>Kanji seul — ${escapeHtml(titreSemaineSession(quizSession))}</h2>
     <div class="flashcard-wrap">
       <div class="session-progress">
         <div style="font-size:12px; color:var(--muted);">${quizSession.index + 1} / ${quizSession.queue.length}</div>
@@ -3858,7 +4109,7 @@ function htmlResultatEcriture(sess) {
 function renderEcritureQuizView(container) {
   if (quizSession.index >= quizSession.queue.length) {
     container.innerHTML = `
-      <h2>Ecriture -- ${escapeHtml(getSemester(quizSession.semesterId).label)} Semaine ${quizSession.week}</h2>
+      <h2>Ecriture -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
       <div class="kvt-result kvt-result--good">
         ${htmlResultatEcriture(quizSession)}
         ${htmlBoutonSemaineSuivante(quizSession)}
@@ -3881,7 +4132,7 @@ function renderEcritureQuizView(container) {
   const progressPct = Math.round((quizSession.index / quizSession.queue.length) * 100);
 
   container.innerHTML = `
-    <h2>Ecriture -- ${escapeHtml(getSemester(quizSession.semesterId).label)} Semaine ${quizSession.week}</h2>
+    <h2>Ecriture -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
     <div class="flashcard-wrap">
       <div class="session-progress">
         <div style="font-size:12px; color:var(--muted);">${quizSession.index + 1} / ${quizSession.queue.length}</div>
@@ -4026,6 +4277,7 @@ function getValidTraductionInProgress(semesterId, week) {
   if (!DB.inProgressTraduction) return null;
   const saved = DB.inProgressTraduction[weekKey(semesterId, week)];
   if (!saved || !Array.isArray(saved.queue) || !Array.isArray(saved.answers)) return null;
+  if (semesterId === ALEATOIRE_ID) return repriseAleatoireValide(saved); // file tiree au hasard : pas de semaine a comparer
   const vocabList = filtrerVocabParVerbe(getVocabForWeek(semesterId, week), saved.verbeFilter || 'tous');
   const currentIds = new Set(vocabList.map(v => v.id));
   const stillValid = saved.queue.length === vocabList.length && saved.queue.every(id => currentIds.has(id));
@@ -4047,6 +4299,7 @@ function saveTraductionInProgress() {
   persist();
 }
 function clearTraductionInProgress(semesterId, week) {
+  if (semesterId === ALEATOIRE_ID) DB.aleatoireEnCours = null;
   if (DB.inProgressTraduction) delete DB.inProgressTraduction[weekKey(semesterId, week)];
 }
 
@@ -4125,7 +4378,7 @@ function renderTraductionQuizView(container) {
       ? `<div class="kvt-result__badge">Record -- nouveau meilleur score</div>`
       : (prevBest !== null ? `<div class="kvt-result__badge">Meilleur score : ${formatPct(prevBest)}</div>` : '');
     container.innerHTML = `
-      <h2>Traduction -- ${escapeHtml(semLabel)} Semaine ${quizSession.week}</h2>
+      <h2>Traduction -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
       <div class="kvt-result kvt-result--${etat}">
         ${badge}
         <div class="kvt-result__pct">${formatPct(pct)}</div>
@@ -4153,7 +4406,7 @@ function renderTraductionQuizView(container) {
   const progressPct = Math.round((quizSession.index / quizSession.queue.length) * 100);
 
   container.innerHTML = `
-    <h2>Traduction -- ${escapeHtml(getSemester(quizSession.semesterId).label)} Semaine ${quizSession.week}</h2>
+    <h2>Traduction -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
     <div class="flashcard-wrap">
       <div class="session-progress">
         <div style="font-size:12px; color:var(--muted);">${quizSession.index + 1} / ${quizSession.queue.length}</div>
@@ -4320,6 +4573,7 @@ function getValidDoubleInProgress(semesterId, week) {
   if (!DB.inProgressDouble) return null;
   const saved = DB.inProgressDouble[weekKey(semesterId, week)];
   if (!saved || !Array.isArray(saved.queue) || !Array.isArray(saved.answers)) return null;
+  if (semesterId === ALEATOIRE_ID) return repriseAleatoireValide(saved); // file tiree au hasard : pas de semaine a comparer
   const vocabList = filtrerVocabParVerbe(getVocabForWeek(semesterId, week), saved.verbeFilter || 'tous');
   const currentIds = new Set(vocabList.map(v => v.id));
   const stillValid = saved.queue.length === vocabList.length && saved.queue.every(id => currentIds.has(id));
@@ -4341,6 +4595,7 @@ function saveDoubleInProgress() {
   persist();
 }
 function clearDoubleInProgress(semesterId, week) {
+  if (semesterId === ALEATOIRE_ID) DB.aleatoireEnCours = null;
   if (DB.inProgressDouble) delete DB.inProgressDouble[weekKey(semesterId, week)];
 }
 
@@ -4376,7 +4631,7 @@ function renderDoubleQuizView(container) {
       ? `<div class="kvt-result__badge">Record -- nouveau meilleur score</div>`
       : (prevBest !== null ? `<div class="kvt-result__badge">Meilleur score : ${formatPct(prevBest)}</div>` : '');
     container.innerHTML = `
-      <h2>Double réponse -- ${escapeHtml(semLabel)} Semaine ${quizSession.week}</h2>
+      <h2>Double réponse -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
       <div class="kvt-result kvt-result--${etat}">
         ${badge}
         <div class="kvt-result__pct">${formatPct(pct)}</div>
@@ -4404,7 +4659,7 @@ function renderDoubleQuizView(container) {
   const progressPct = Math.round((quizSession.index / quizSession.queue.length) * 100);
 
   container.innerHTML = `
-    <h2>Double réponse -- ${escapeHtml(getSemester(quizSession.semesterId).label)} Semaine ${quizSession.week}</h2>
+    <h2>Double réponse -- ${escapeHtml(titreSemaineSession(quizSession))}</h2>
     <div class="flashcard-wrap">
       <div class="session-progress">
         <div style="font-size:12px; color:var(--muted);">${quizSession.index + 1} / ${quizSession.queue.length}</div>
@@ -5408,7 +5663,7 @@ function renderReview() {
       : (prevBest !== null ? `<div class="kvt-result__badge">Meilleur score : ${formatPct(prevBest)}</div>` : '');
 
     container.innerHTML = `
-      <h2>Session terminée — ${escapeHtml(semLabel)} Semaine ${quizSession.week}</h2>
+      <h2>Session terminée — ${escapeHtml(titreSemaineSession(quizSession))}</h2>
       <div class="kvt-result kvt-result--${etat}">
         ${burst}
         ${badge}
@@ -5440,7 +5695,7 @@ function renderReview() {
   const progressPct = Math.round((quizSession.index / quizSession.queue.length) * 100);
 
   container.innerHTML = `
-    <h2>Réviser — ${getSemester(quizSession.semesterId).label} Semaine ${quizSession.week}</h2>
+    <h2>Réviser — ${escapeHtml(titreSemaineSession(quizSession))}</h2>
     ${typeof collationHtml === 'function' ? collationHtml() : ''}
     <div class="flashcard-wrap">
       <div class="session-progress">

@@ -710,3 +710,38 @@ essai('Phrase d\'exemple : le mot etudie est retrouve et mis en evidence (conjug
   if (!/^<mark class="phrase-exemple__mot"><ruby>鶏肉<rt>とりにく<\/rt><\/ruby><\/mark>が/.test(h)) throw new Error(h);
   if (/<mark/.test(furiganaPhrase('鶏肉が好きです。', 'とりにくがすきです。'))) throw new Error('mark sans plage');
 });
+
+essai('Revision aleatoire : tirage dans les semaines choisies, libelle, reprise, nombre de questions', () => {
+  const ancien = DB;
+  try {
+    const groupes = [], vocab = [];
+    [['l0-s1', 1], ['l0-s1', 2], ['l0-s2', 1], ['l0-s2', 2]].forEach(([s, w], k) => {
+      groupes.push({ id: 'g' + k, semesterId: s, week: w, kanji: '字' });
+      for (let i = 0; i < 30; i++) vocab.push({ id: `v${k}-${i}`, kanjiGroupId: 'g' + k, mot: '字' + i, lecture: 'じ', sens: 'x' });
+    });
+    DB = { settings: { pointsPerWord: 10, semesters: [{ id: 'l0-s1', label: 'Semestre 1 Débutant', weeks: 2 }, { id: 'l0-s2', label: 'Semestre 2 Débutant', weeks: 3 }] },
+      kanjiGroups: groupes, vocab, motsMasques: [], inProgress: {}, inProgressTraduction: {}, inProgressDouble: {} };
+    const cles = ['l0-s1|1', 'l0-s1|2', 'l0-s2|2'];
+    if (poolAleatoire(cles).length !== 90) throw new Error('pool ' + poolAleatoire(cles).length);
+    if (libelleSelectionAleatoire(cles) !== 'Semestre 1 Débutant + Semestre 2 Débutant S2') throw new Error(libelleSelectionAleatoire(cles));
+    if (libelleSelectionAleatoire(['l0-s2|1', 'l0-s2|2']) !== 'Semestre 2 Débutant') throw new Error('semestre entier (semaine 3 vide ignoree)');
+    startAleatoire('traduction', cles, 25);
+    if (quizSession.mode !== 'traduction' || quizSession.queue.length !== 25 || !quizSession.nonClasse || !quizSession.aleatoire) throw new Error('session');
+    if (quizSession.totals.maxPoints !== 250 || new Set(quizSession.queue).size !== 25) throw new Error('points ou doublons');
+    const ids = new Set(poolAleatoire(cles));
+    if (!quizSession.queue.every(id => ids.has(id))) throw new Error('mot hors selection');
+    if (titreSemaineSession(quizSession) !== 'Révision aléatoire · Semestre 1 Débutant + Semestre 2 Débutant S2') throw new Error(titreSemaineSession(quizSession));
+    quizSession.answers = [{ mot: 'x' }, { mot: 'y' }]; quizSession.totals.points = 20;
+    saveTraductionInProgress();
+    const r = repriseAleatoire();
+    if (!r || r.saved.index !== 2 || r.meta.mode !== 'traduction') throw new Error('reprise');
+    quizSession = null;
+    if (!reprendreAleatoire() || quizSession.index !== 2 || quizSession.totals.points !== 20 || !quizSession.aleatoire || !quizSession.nonClasse) throw new Error('reprise session');
+    startAleatoire('vocab', ['l0-s1|1'], 100);
+    if (quizSession.queue.length !== 30 || quizSession.mode) throw new Error('plafond au nombre de mots / mode vocab');
+    if (repriseAleatoire()) throw new Error('ancienne reprise traduction non effacee');
+    startAleatoire('double', cles, 0);
+    if (quizSession.mode !== 'double' || quizSession.queue.length !== 90) throw new Error('tout');
+    if (getValidInProgress('l0-s1', 1) !== null) throw new Error('semaine normale touchee');
+  } finally { DB = ancien; quizSession = null; }
+});
