@@ -1,0 +1,130 @@
+from lib import *
+t = theme('s3-u2t1', 'Oral 1 · Fins de phrase et expressions')
+cloze(t, "Expressions orales de base", "Fins de phrase : よ (informer), ね (connivence), よね (vérifier), じゃない / じゃん (affirmer), でしょ (confirmer), っけ (chercher à se rappeler). の / ん : expliquer. って : citation ou thème.", [
+ ('このケーキ、おいしい___。食べてみて。','よ','Ce gâteau est bon, tu sais. Goûte.'),
+ ('今日は暑いです___。','ね',"Il fait chaud aujourd'hui, hein."),
+ ('明日の試験、九時からだった___。','っけ',"L'examen de demain, c'était à 9 h déjà ?"),
+ ('これ、あなたの傘___？','でしょ',"C'est ton parapluie, non ?"),
+ ('会議は三時からです___。','よね','La réunion est à 15 h, c\'est bien ça ?'),
+ ('どうした___？元気ないね。','の',"Qu'est-ce qui se passe ? Tu n'as pas l'air en forme."),
+ ('あの映画、すごく面白い___。','じゃない/じゃん','Ce film est super, non ?'),
+ ('田中さん___、どの人？','って','M. Tanaka, c\'est lequel ?'),
+ ('明日は休みだ___。','って',"Il paraît que demain c'est férié."),
+ ('あれ、鍵、どこに置いた___。','っけ',"Euh, où est-ce que j'ai mis la clé déjà ?"),
+ ('ねえ、聞いてる___？','の','Dis, tu m\'écoutes ?'),
+ ('えっ、本当___？','に','Hein, c\'est vrai ?'),
+ ('遅れてごめん。電車が止まっちゃった___。','の/んだ',"Désolé du retard. C'est que le train s'est arrêté."),
+ ('それ、何の本___？','なの',"C'est quoi comme livre ?"),
+ ('___、いい考えがある！','そうだ',"Ah, j'ai une bonne idée !")])
+t = theme('s3-u2t2', 'Oral 2 · Durée, préparation, accomplissement')
+cloze(t, 'Durée et accomplissement', "Durée : 〜っぱなし (laisser tel quel), 〜続ける. Préparation : 〜とく (= 〜ておく). Accomplissement ou regret : 〜ちゃう / 〜じゃう. Moment : 〜かけ (à moitié), 〜ところ, 〜たばかり.", [
+ ('テレビをつけ___で寝てしまった。','っぱなし',"Je me suis endormi en laissant la télé allumée."),
+ ('三時間も歩き___て、疲れた。','つづけ',"J'ai marché trois heures d'affilée, je suis fatigué."),
+ ('飲み物、冷蔵庫に入れ___よ。','とく',"Je mets les boissons au frigo (d'avance)."),
+ ('宿題、もう終わらせ___た。','ちゃっ',"J'ai déjà fini mes devoirs."),
+ ('ジュース、全部飲ん___た。','じゃっ',"J'ai bu tout le jus."),
+ ('大事な書類、忘れ___た！','ちゃっ',"J'ai oublié des documents importants !"),
+ ('読み___の本が机の上にある。','かけ',"Il y a sur le bureau un livre que j'ai commencé à lire."),
+ ('ちょうど今、出かける___だった。','ところ',"J'étais justement sur le point de sortir."),
+ ('さっき起きた___だよ。','ばかり/ところ','Je viens juste de me lever.'),
+ ('窓を開け___にしないでください。','っぱなし','Ne laissez pas la fenêtre ouverte.'),
+ ('雨が一週間も降り___ている。','つづけ','Il pleut sans arrêt depuis une semaine.'),
+ ('出かける前に部屋を片付け___て。','とい',"Range ta chambre avant de sortir, d'accord ?"),
+ ('ケーキ、全部食べ___ったの？','ちゃ','Tu as mangé tout le gâteau ?'),
+ ('何か言い___て、やめた。','かけ',"Il a commencé à dire quelque chose, puis s'est arrêté."),
+ ('日本に来た___で、まだ何もわからない。','ばかり',"Je viens d'arriver au Japon, je ne comprends encore rien.")])
+t = theme('s3-u2t3', 'Oral 3 · Obligation, conseil, permission')
+cloze(t, 'Obligation, conseil, permission', "Obligation à l'oral : 〜なきゃ, 〜なくちゃ. Conseil : 〜たほうがいい, 〜たら？ Permission : 〜てもいい？ Demande : 〜てくれる？, 〜てもらえる？, 〜させてもらえる？", [
+ ('もう帰ら___。','なきゃ/なくちゃ','Il faut que je rentre.'),
+ ('明日までにレポートを書か___。','なくちゃ/なきゃ',"Je dois écrire mon rapport d'ici demain."),
+ ('熱があるなら、休んだ___がいいよ。','ほう','Si tu as de la fièvre, tu ferais mieux de te reposer.'),
+ ('疲れているなら、少し寝___？','たら','Si tu es fatigué, pourquoi ne pas dormir un peu ?'),
+ ('窓、開けて___？','もいい','Je peux ouvrir la fenêtre ?'),
+ ('ちょっと休ませて___？','もらえる/くれる','Tu me laisses me reposer un peu ?'),
+ ('駅まで送って___？','くれない/もらえる','Tu peux me raccompagner jusqu\'à la gare ?'),
+ ('そんなに無理し___方がいいよ。','ない','Tu ferais mieux de ne pas trop forcer.'),
+ ('雨が降ったら、迎えに来て___？','くれる/もらえる',"S'il pleut, tu viendras me chercher ?"),
+ ('今日は早く寝た___いいよ。','ほうが',"Tu ferais mieux de te coucher tôt aujourd'hui."),
+ ('もう行か___いけない。','なくちゃ/なきゃ',"Il faut que j'y aille."),
+ ('ここに座って___？','もいい','Je peux m\'asseoir ici ?'),
+ ('先生に聞いてみ___？','たら','Et si tu demandais au professeur ?'),
+ ('このケーキ、一つ食べて___？','もいい','Je peux prendre une part de ce gâteau ?'),
+ ('ちょっとそれ取って___？','くれる/もらえる','Tu peux me passer ça ?')])
+t = theme('s3-u2t4', 'Oral 4 · Registres de langue')
+conj(t, "Registre formel : ある→ございます, いい→よろしい, 誰→どなた, どこ→どちら, 今日→本日, あした→明日 (みょうにち), さっき→先ほど, あとで→後ほど, ちょっと→少々.", [
+ ('ある','ある','Registre formel','ございます','ございます','y avoir'), ('いい','いい','Registre formel','よろしい','よろしい','bien, d\'accord'),
+ ('誰','だれ','Registre formel','どなた','どなた','qui'), ('どこ','どこ','Registre formel','どちら','どちら','où'),
+ ('こっち','こっち','Registre formel','こちら','こちら','par ici'), ('今日','きょう','Registre formel','本日','ほんじつ',"aujourd'hui"),
+ ('あした','あした','Registre formel','明日','みょうにち','demain'), ('さっき','さっき','Registre formel','先ほど','さきほど','tout à l\'heure (passé)'),
+ ('あとで','あとで','Registre formel','後ほど','のちほど','plus tard'), ('すごく','すごく','Registre formel','大変','たいへん','très'),
+ ('ちょっと','ちょっと','Registre formel','少々','しょうしょう','un peu'), ('あなたの会社','あなたのかいしゃ','Registre formel','御社','おんしゃ','votre entreprise'),
+ ('私の会社','わたしのかいしゃ','Registre formel','弊社','へいしゃ','notre entreprise'), ('去年','きょねん','Registre formel','昨年','さくねん',"l'année dernière"),
+ ('きのう','きのう','Registre formel','昨日','さくじつ','hier')])
+t = theme('s3-u3t1', 'Discours 1 · Rapporter un discours')
+cloze(t, 'Rapporter un discours', "〜そうだ, 〜と言っていた, 〜という (on dit), 〜とのことだ (formel), 〜によると / 〜では (source), 〜とか (non vérifié), 〜って (oral).", [
+ ('ニュース___よると、明日は台風が来るそうです。','に',"D'après les informations, un typhon arrive demain."),
+ ('部長は少し遅れる___のことです。','と',"Le chef de service fait savoir qu'il sera un peu en retard."),
+ ('この寺は千年前に建てられた___いう。','と','On dit que ce temple a été construit il y a mille ans.'),
+ ('田中さん、来月結婚する___。','って/んだって','Il paraît que M. Tanaka se marie le mois prochain.'),
+ ('天気予報___、午後は晴れるそうです。','では/によると',"Selon la météo, il fera beau cet après-midi."),
+ ('先生は明日休む___言っていました。','と',"Le professeur a dit qu'il serait absent demain."),
+ ('彼女、会社を辞めた___。本当かな。','とか',"Il paraît qu'elle a démissionné. Est-ce vrai ?"),
+ ('あの店は来週閉店する___だ。','そう','Il paraît que ce magasin ferme la semaine prochaine.'),
+ ('日本人は勤勉だ___言われている。','と',"On dit que les Japonais sont travailleurs."),
+ ('新聞によれ___、事故の原因はまだわからないそうだ。','ば',"D'après le journal, la cause de l'accident est encore inconnue."),
+ ('社長から、会議は中止だ___連絡がありました。','という','Le directeur a fait savoir que la réunion était annulée.'),
+ ('兄の話___は、その映画はつまらないそうだ。','で','D\'après mon frère, ce film est ennuyeux.'),
+ ('山田さんは風邪だ___ことで、今日は休みです。','との',"M. Yamada est enrhumé, il est absent aujourd'hui."),
+ ('明日は雪だ___よ。','って',"Il paraît qu'il neige demain."),
+ ('その話は本当だ___うわさです。','という','La rumeur dit que cette histoire est vraie.')])
+t = theme('s3-u3t2', 'Discours 2 · Définir et expliquer')
+cloze(t, 'Définir et expliquer', "Définir : 〜とは, 〜というのは〜のことだ, 〜って (oral). Réagir à un thème : 〜というと, 〜といえば. Nuance : 〜なんて (surprise, dédain), 〜というより (plutôt que).", [
+ ('「積ん読」___、本を買って読まずに積んでおくことだ。','とは/というのは',"Le « tsundoku », c'est acheter des livres et les empiler sans les lire."),
+ ('「ニート」___何のことですか。','って/とは',"« NEET », qu'est-ce que ça veut dire ?"),
+ ('京都___、やっぱり金閣寺ですね。','といえば',"Qui dit Kyoto dit le Pavillon d'or."),
+ ('日本料理___、何を思い浮かべますか。','というと','Quand on parle de cuisine japonaise, à quoi pensez-vous ?'),
+ ('宿題を三回も忘れる___、信じられない。','なんて',"Oublier trois fois ses devoirs, c'est incroyable."),
+ ('暑い___、痛いくらいの日差しだ。','というより',"Ce n'est pas qu'il fait chaud : le soleil fait carrément mal."),
+ ('「おもてなし」___、心をこめて客を迎えることです。','というのは/とは',"L'« omotenashi », c'est accueillir ses hôtes de tout son cœur."),
+ ('夏___、海ですね。','といえば',"Qui dit été dit la mer."),
+ ('彼が犯人だ___、ありえない。','なんて','Lui, le coupable ? Impossible.'),
+ ('フランス___、パンとチーズが有名です。','といえば','La France est connue pour son pain et son fromage.'),
+ ('あの人は先生___友だちみたいだ。','というより',"Cette personne est plus un ami qu'un professeur."),
+ ('「パワハラ」___パワーハラスメントの略です。','とは/って','« Pawahara » est l\'abréviation de « power harassment ».'),
+ ('日本の冬___、雪を思い出します。','というと',"Quand on parle de l'hiver japonais, je pense à la neige."),
+ ('こんな簡単な問題が解けない___、おかしい。','なんて','Ne pas résoudre un problème aussi simple, c\'est bizarre.'),
+ ('彼の言う「すぐ」___、だいたい一時間後のことだ。','というのは/とは',"Son « tout de suite », ça veut dire en gros une heure plus tard.")])
+t = theme('s3-u3t3', 'Discours 3 · Énumérer')
+cloze(t, 'Énumérer', "〜や〜など, 〜とか〜とか (oral), 〜たり〜たりする (actions), 〜し〜し (raisons), 〜にしても〜にしても (que ce soit… ou…), 〜やら〜やら (pêle-mêle, émotions).", [
+ ('週末は映画を見___、買い物をしたりします。','たり','Le week-end, je regarde des films, je fais des courses…'),
+ ('りんご___みかんなどを買いました。','や',"J'ai acheté des pommes, des mandarines, etc."),
+ ('サッカー___野球とか、スポーツが好きです。','とか',"J'aime le sport, comme le foot ou le baseball."),
+ ('この部屋は広い___、明るいし、気に入りました。','し','Cette pièce est spacieuse et lumineuse, elle me plaît.'),
+ ('引っ越しで、掃除___荷造りやらで忙しい。','やら',"Avec le déménagement, entre le ménage et les cartons, je suis débordé."),
+ ('行くにしても、行かない___、連絡してください。','にしても',"Que tu y ailles ou non, préviens-moi."),
+ ('雨が降ったりやん___している。','だり','Il pleut par intermittence.'),
+ ('休みの日は、本を読んだり音楽を聞い___します。','たり',"Les jours de congé, je lis, j'écoute de la musique…"),
+ ('京都には金閣寺___清水寺など、有名な寺がたくさんあります。','や',"À Kyoto, il y a beaucoup de temples célèbres, comme le Kinkaku-ji ou le Kiyomizu-dera."),
+ ('アニメ___漫画とか、日本の文化に興味があります。','とか',"Je m'intéresse à la culture japonaise, l'animation, les mangas…"),
+ ('お金もない___、時間もない。','し',"Je n'ai pas d'argent, et pas de temps non plus."),
+ ('うれしいやら恥ずかしい___で、顔が赤くなった。','やら',"Entre la joie et la gêne, j'ai rougi."),
+ ('肉にしても魚___、新鮮なものを選びましょう。','にしても','Viande ou poisson, choisissons des produits frais.'),
+ ('ペン___ノートなど、文房具を買いました。','や',"J'ai acheté des fournitures : stylos, cahiers, etc."),
+ ('子どもたちは走ったり跳ん___して遊んでいる。','だり','Les enfants jouent en courant et en sautant.')])
+t = theme('s3-u3t4', 'Discours 4 · Préciser le thème')
+cloze(t, 'Préciser le thème, le sujet', "Thème : 〜について, 〜に関して (formel). Point de vue : 〜にとって. Rôle, statut : 〜として. Cible d'une action, d'un sentiment : 〜に対して.", [
+ ('日本の歴史___レポートを書きました。','について',"J'ai écrit un rapport sur l'histoire du Japon."),
+ ('この問題___、何か質問はありますか。','にかんして/について','Avez-vous des questions concernant ce problème ?'),
+ ('私___、家族が一番大切です。','にとって',"Pour moi, c'est la famille qui compte le plus."),
+ ('彼は通訳___働いています。','として',"Il travaille en tant qu'interprète."),
+ ('先生___、失礼なことを言ってはいけません。','にたいして',"Il ne faut pas dire de choses impolies au professeur."),
+ ('留学生___、日本の生活は大変なこともある。','にとって','Pour les étudiants étrangers, la vie au Japon peut être difficile.'),
+ ('環境問題___話し合いましょう。','について',"Discutons des problèmes d'environnement."),
+ ('趣味___写真を撮っています。','として','Je fais de la photo comme passe-temps.'),
+ ('彼は子ども___とても優しい。','にたいして',"Il est très gentil avec les enfants."),
+ ('新しい計画___、意見を聞かせてください。','について/にかんして','Donnez-moi votre avis sur le nouveau projet.'),
+ ('この町は観光地___有名です。','として','Cette ville est connue comme site touristique.'),
+ ('あの事件___、警察が調べています。','について/にかんして','La police enquête sur cette affaire.'),
+ ('学生___、この値段は高すぎる。','にとって','Pour un étudiant, ce prix est trop élevé.'),
+ ('私の質問___、丁寧に答えてくれた。','にたいして','Il a répondu poliment à ma question.'),
+ ('代表___会議に出席しました。','として',"J'ai assisté à la réunion en tant que représentant.")])

@@ -2077,6 +2077,7 @@ function renderCurrentView() {
   if (currentView === 'dashboard') renderDashboard();
   else if (currentView === 'manage') renderVocab();
   else if (currentView === 'review') renderReview();
+  else if (currentView === 'traduction' && typeof renderTraduction === 'function') renderTraduction();
   else if (currentView === 'download') renderDownload();
   else if (currentView === 'settings') renderSettings();
   else if (currentView === 'account' && typeof renderAccount === 'function') renderAccount(null);
@@ -6255,6 +6256,7 @@ document.addEventListener('DOMContentLoaded', init);
 // Maj / Ctrl / Alt / Cmd seuls agissent au RELACHEMENT, sans autre touche entre-temps (Ctrl+C, Maj+lettre ne declenchent rien).
 let kvtModifArme = false;
 function actionToucheSuivante(e) {
+  if (currentView === 'traduction') return typeof tradActionToucheSuivante === 'function' && tradActionToucheSuivante(e);
   if (typeof quizSession === 'undefined' || !quizSession || currentView !== 'review') return false;
   const cible = e.target;
   if (quizSession.submitted) {
