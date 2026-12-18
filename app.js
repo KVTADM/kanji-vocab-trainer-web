@@ -5932,7 +5932,7 @@ function renderSettings() {
       <h3>Présence en ligne</h3>
       <label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5;">
         <input type="checkbox" id="chkApparaitreEnLigne" ${window.kvtPresence && window.kvtPresence.estMasque() ? '' : 'checked'}>
-        <span>Apparaître en ligne pour mes amis. Rien n'est enregistré : la présence disparaît dès que tu fermes ou masques l'onglet. Décoché, tu es compté dans le total sans qu'on puisse te reconnaître.</span>
+        <span>Apparaître en ligne pour mes amis. Rien n'est enregistré : la présence disparaît dès que tu fermes ou masques l'onglet. Décoché, personne ne te voit en ligne.</span>
       </label>
     </div>
     <div class="card">

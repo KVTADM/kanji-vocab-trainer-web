@@ -55,14 +55,7 @@
       const visible = estEnLigne(el.getAttribute('data-presence-uid'));
       if (el.hidden === visible) el.hidden = !visible;
     });
-    document.querySelectorAll('[data-presence-compteur]').forEach(el => {
-      const texte = total > 0 ? `${total} en ligne` : '';
-      if (el.getAttribute('data-n') !== String(total)) {
-        el.setAttribute('data-n', String(total));
-        el.textContent = texte;
-      }
-      el.hidden = total <= 0;
-    });
+    // Le compteur « N en ligne » de la barre du haut a été retiré le 18/12/2026 (demande de Paul).
   }
   function prevenir() { majDom(); ecouteurs.forEach(f => { try { f(); } catch (e) { /* un ecouteur ne casse pas les autres */ } }); }
   function surChangement(f) { if (typeof f === 'function') ecouteurs.push(f); }
