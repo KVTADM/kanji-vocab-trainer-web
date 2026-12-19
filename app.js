@@ -2078,6 +2078,7 @@ function renderCurrentView() {
   else if (currentView === 'manage') renderVocab();
   else if (currentView === 'review') renderReview();
   else if (currentView === 'traduction' && typeof renderTraduction === 'function') renderTraduction();
+  else if (currentView === 'lecons' && typeof renderLecons === 'function') renderLecons();
   else if (currentView === 'download') renderDownload();
   else if (currentView === 'settings') renderSettings();
   else if (currentView === 'account' && typeof renderAccount === 'function') renderAccount(null);
@@ -4857,6 +4858,7 @@ function buildPratiqueCardsHtml(cardClass, restartClass, themeIds) {
       <div class="${cardClass}${count === 0 ? ' empty' : ''}${entry ? ' ' + classePalierPct(entry.best.pct) : ''}${entry && entry.best.difficulte === 'difficile' ? ' week-card--hardcore' : ''}" data-theme="${t.id}">
         <div class="week-num">${escapeHtml(t.label)}</div>
         <div class="week-meta">${count} questions</div>
+        ${typeof boutonLecon === 'function' ? boutonLecon(t.id, leconDe(t.id) ? 'Leçon' : 'Fiche') : ''}
         ${entry ? `<div class="week-score">${entry.best.points}/${entry.best.maxPoints} pts <span class="week-score-pct">(${formatPct(entry.best.pct)})</span></div>` : '<div class="week-score muted">—</div>'}
         ${saved ? `
           <div class="week-progress-bar"><div class="week-progress-fill" style="width:${Math.round((saved.index / saved.queue.length) * 100)}%"></div></div>
@@ -5110,6 +5112,7 @@ function renderPratiqueQuizView(container) {
         ${dureeMs !== null ? `<div class="kvt-result__duree">Termine en ${formatDuree(dureeMs)}</div>` : ''}
         ${htmlBoutonRecommencerFin()}
         <button class="kvt-result__btn" type="button" id="btnBackPratiqueReview">Retour au tableau de bord</button>
+        ${typeof boutonLecon === 'function' ? boutonLecon(quizSession.theme) : ''}
       </div>
       ${htmlRecapReponses(quizSession)}
     `;
@@ -5148,7 +5151,9 @@ function renderPratiqueQuizView(container) {
         ` : `
           ${v.base ? `<div class="front-word${classeTailleMot(v.mot)}">${escapeHtml(v.mot)}</div>` : ''}${sensMode ? '' : `<div class="back-reading">${escapeHtml(v.lecture)}${registreBadge(v)}</div>`}
           ${v.sens ? `<div class="back-meaning">${escapeHtml(v.sens)}</div>` : ''}
+          ${v.pq ? `<div class="back-note back-note--pourquoi"><strong>Pourquoi ?</strong> ${escapeHtml(v.pq)}</div>` : ''}
           ${v.rappel ? `<div class="back-note"><strong>Cours</strong> ${escapeHtml(v.sujet)} : ${escapeHtml(v.rappel)}</div>` : ''}
+          ${typeof boutonLecon === 'function' ? `<div class="lecon-lien">${boutonLecon(quizSession.theme)}</div>` : ''}
           ${v.note ? `<div class="back-note"><strong>À retenir</strong> ${escapeHtml(v.note)}</div>` : ''}
           <div class="quiz-feedback ${quizSession.lastResult.pct >= 0.99 ? 'good' : (quizSession.lastResult.pct >= 0.6 ? 'mid' : 'bad')}">
             Ta reponse : "${escapeHtml(quizSession.lastAnswer) || '(vide)'}" -- ${quizSession.lastResult.points}/${DB.settings.pointsPerWord} points (${Math.round(quizSession.lastResult.pct * 100)}% de similarite)

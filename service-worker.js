@@ -2,7 +2,7 @@
 // fois ouverte au moins une fois. Les données de l'utilisateur (vocabulaire,
 // scores) vivent dans IndexedDB (voir webapi.js), pas ici — le cache ne
 // contient que le "coquille" de l'app.
-const CACHE_NAME = 'kanji-vocab-trainer-v249';
+const CACHE_NAME = 'kanji-vocab-trainer-v250';
 const ASSETS = [
   '/',
   '/app/',
@@ -10,6 +10,7 @@ const ASSETS = [
   '/style.css',
   '/app.js',
   '/traduction.js',
+  '/lecons.js',
   '/gamification.js',
   '/rang-icones.js',
   '/ui.js',
@@ -21,6 +22,7 @@ const ASSETS = [
   '/jlpt-n1d-data.js',
   '/s5-data.js',
   '/grammaire-data.js',
+  '/lecons-data.js',
   '/webapi.js',
   '/kanjivg-data.js',
   '/supabaseClient.js',

@@ -384,8 +384,9 @@ function tradExplicationHtml(it, r, sens) {
     // La partie du rappel de cours qui parle de cette réponse (ex. « で lieu d'action ou moyen »).
     const precis = String(it.v.rappel).replace(/\.$/, '').split(/[,;.]\s*(?=[〜ぁ-ゖァ-ヺ])|\s(?=〜)/).map(x => x.trim()).filter(x => it.reps.some(rp => x.includes(rp)) && x.length < 90);
     h += `<div class="trad-explic__bloc"><div class="trad-explic__titre">Point de grammaire · ${escapeHtml(it.v.sujet)}</div>
-      <p>Ici, c'est <mark class="phrase-exemple__mot" lang="ja">${escapeHtml(it.reps[0])}</mark> qui porte le point travaillé, dans « <span lang="ja">${escapeHtml(morceau)}</span> »${precis.length ? ` : <strong>${escapeHtml(precis[0])}</strong>` : ''}.${it.reps.length > 1 ? ` Accepté aussi : ${it.reps.slice(1).map(escapeHtml).join(', ')}.` : ''}</p>
+      <p>Ici, c'est <mark class="phrase-exemple__mot" lang="ja">${escapeHtml(it.reps[0])}</mark> qui porte le point travaillé, dans « <span lang="ja">${escapeHtml(morceau)}</span> »${it.v.pq ? '' : (precis.length ? ` : <strong>${escapeHtml(precis[0])}</strong>` : '')}.${it.v.pq ? ` ${escapeHtml(it.v.pq)}` : ''}${it.reps.length > 1 ? ` Accepté aussi : ${it.reps.slice(1).map(escapeHtml).join(', ')}.` : ''}</p>
       <p class="trad-explic__note">Rappel du cours : ${escapeHtml(it.v.rappel)}</p>
+      ${typeof boutonLecon === 'function' ? `<p>${boutonLecon(it.v.theme)}</p>` : ''}
       ${sens === 'theme' && r.gramOk === false ? `<p class="trad-explic__alerte">Ce point n'apparaît pas dans ta réponse : c'est lui que la phrase faisait travailler.</p>` : ''}</div>`;
   } else {
     h += `<div class="trad-explic__bloc"><div class="trad-explic__titre">Mot étudié</div>

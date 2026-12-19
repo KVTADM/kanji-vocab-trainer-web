@@ -1,0 +1,50 @@
+from lec import *
+L('s1-c06', "Beaucoup de tournures se construisent sur la forme neutre : rapporter une pensée ou des paroles (と思う, と言う), faire une supposition (でしょう) ou donner une explication (のだ / んです).", [
+ P("と思う, と言う : pensée et paroles", "On met la phrase rapportée à la forme neutre, puis と. Après un nom ou un adjectif en な, on garde だ devant と.",
+   (['Avant と', 'Exemple'], [['verbe neutre', '雨が降ると思う'], ['い-adj', '難しいと思う'], ['nom / な-adj + だ', '学生だと思う, 静かだと言った']]),
+   [('父はもう寝たと思います。', 'Je pense que mon père est déjà couché.'), ('先生は宿題がないと言いました。', 'Le professeur a dit qu’il n’y avait pas de devoirs.')],
+   ["Pour une opinion, と思います est plus doux et plus naturel qu'une affirmation directe."]),
+ P("でしょう / だろう : probablement", "Supposition polie (でしょう) ou neutre (だろう), souvent avec たぶん ou きっと. Après un nom ou un な-adj, pas de だ.", None,
+   [('午後はたぶん曇るでしょう。', 'Cet après-midi, le temps sera sans doute couvert.'), ('あの人は先生でしょう。', 'Cette personne est sans doute professeur.')]),
+ P("のだ / んです : expliquer", "んです (oral) ou のです ajoute une nuance d'explication : « c'est que… ». On l'emploie pour justifier, ou pour demander une explication. Un nom ou un な-adj prend な devant : 静かなんです, 病気なんです.", None,
+   [('どうしたんですか。', 'Que se passe-t-il ?'), ('お腹が痛いんです。', 'C’est que j’ai mal au ventre.')],
+   ["Ne pas en abuser : sans contexte à expliquer, んです peut sembler insistant."]),
+], ["Forme neutre + と思う / と言う ; nom et な-adj : だと.", "でしょう / だろう : probablement (sans だ devant).", "んです : explication ; nom et な-adj : なんです."],
+[('降る___思', "Pensée rapportée : verbe à la forme neutre (降る) + と + 思います."), ('休み___と言', "Nom + だ devant と : 休みだと言いました."),
+ ('学生___。', "Supposition : nom + でしょう (sans だ), « sans doute étudiant »."), ('晴れる___。', "Supposition avec たぶん : verbe neutre + でしょう / だろう."),
+ ('遅れた___です', "Demande d'explication : 遅れたんですか, « pourquoi est-ce que tu es en retard ? »."), ('痛い___です', "Explication : 痛いんです, « c'est que j'ai mal »."),
+ ('静か___んです', "Devant ん (のだ), un adjectif en な prend な : 静かなんです."), ('来ない___思', "Pensée : forme neutre négative 来ない + と思います."), ('行く___言って', "Paroles rapportées : 行く + と言っていました."),
+ ('簡単___と思', "簡単 est un な-adj : devant と, on ajoute だ → 簡単だと思います."), ('病気___んです', "Au passé, un nom devant んです : 病気だったんです."), ('すぐ来る___。', "Supposition : 来るでしょう / 来るだろう."),
+ ('傘な___ですか', "Demande d'explication sur un nom : 誰の傘なんですか (なん = な + ん)."), ('難しかった___言', "Paroles rapportées au passé : 難しかった + と言いました."), ('楽しい___思いません', "Adjectif en い + と思いませんか : « tu ne trouves pas que… ? ».")])
+
+L('s1-c07', "Beaucoup de verbes vont par paires : l'un dit qu'on fait l'action (transitif, avec を), l'autre que la chose change toute seule (intransitif, avec が). Le factitif dit « faire faire » ou « laisser faire ».", [
+ P("Transitif ou intransitif ?", "Transitif : quelqu'un agit sur une chose → を. Intransitif : la chose change d'état → が.",
+   (['Transitif (を)', 'Intransitif (が)', 'Sens'], [['開ける', '開く', 'ouvrir / s’ouvrir'], ['閉める', '閉まる', 'fermer / se fermer'], ['つける', 'つく', 'allumer / s’allumer'], ['消す', '消える', 'éteindre / s’éteindre'], ['入れる', '入る', 'mettre dedans / entrer']]),
+   [('窓を開けてください。', 'Ouvrez la fenêtre, s’il vous plaît.'), ('風で窓が開きました。', 'La fenêtre s’est ouverte avec le vent.')],
+   ["〜ている avec un intransitif décrit l'état : 電気がついている = la lumière est allumée."]),
+ P("Le factitif : faire faire, laisser faire", "Groupe 1 : la dernière syllabe passe en « a » + せる. Groupe 2 : る → させる. する → させる, 来る → 来させる (こさせる). La personne qu'on fait agir prend に (ou を).",
+   (['Verbe', 'Factitif'], [['書く', '書かせる'], ['待つ', '待たせる'], ['食べる', '食べさせる'], ['する', 'させる']]),
+   [('先生は学生に作文を書かせました。', 'Le professeur a fait écrire une rédaction aux élèves.'), ('すみません、お待たせしました。', 'Désolé de vous avoir fait attendre.')],
+   ["〜させてください = « laissez-moi faire » : 私にやらせてください."]),
+], ["を + transitif (開ける) ; が + intransitif (開く).", "Factitif : u → a + せる, る → させる.", "させてください : permettez-moi de…"],
+[('ドア___開き', "開く est intransitif (la porte s'ouvre toute seule) : la porte prend が."), ('窓___開け', "開ける est transitif (on ouvre) : l'objet prend を."),
+ ('電気が___います', "Intransitif つく + ている : état, la lumière est allumée."), ('電気を___ください', "Transitif 消す (éteindre) avec を : 消してください."),
+ ('八時に___', "Intransitif 閉まる : le magasin ferme (de lui-même) à 8 h."), ('本を___', "Transitif 入れる (mettre dedans) avec を."),
+ ('野菜を食べ___', "Factitif de 食べる : 食べさせる, « faire manger » les légumes à l'enfant."), ('帰ら___ください', "Factitif + ください : 帰らせてください, « laissez-moi rentrer ».")])
+
+L('s1-c08', "En japonais, tout ce qui décrit un nom se place avant lui : « le gâteau que ma mère a fait » devient 母が作ったケーキ. Les mots とき, 場合, 前, 後 suivent la même logique.", [
+ P("La proposition déterminante", "La proposition se met à la forme neutre et se colle devant le nom. Son sujet prend が (ou の), jamais は.", None,
+   [('これは父が撮った写真です。', 'C’est une photo que mon père a prise.'), ('眼鏡をかけている人が田中さんです。', 'La personne qui porte des lunettes, c’est M. Tanaka.')],
+   ["Devant un nom : な-adj + な (静かな所), nom + の (雨の日)."]),
+ P("とき, 場合, 前に, 後で", "とき (quand) et 場合 (en cas de) se comportent comme des noms. 前に s'emploie après le dictionnaire, 後で après la forme en た.",
+   (['Mot', 'Après', 'Exemple'], [['とき', 'forme neutre, な-adj + な, nom + の', '暇なとき, 子どものとき'], ['場合', 'forme neutre, nom + の', '雨の場合'], ['前に', 'dictionnaire, nom + の', '寝る前に, 食事の前に'], ['後で', 'forme en た, nom + の', '食べた後で, 授業の後で']]),
+   [('寝る前に、歯をみがきます。', 'Je me brosse les dents avant de dormir.'), ('仕事が終わった後で、飲みに行きました。', 'Après le travail, je suis allé boire un verre.')],
+   ["前に + toujours le dictionnaire, même pour une action passée : 日本へ行く前に覚えた."]),
+], ["Proposition neutre + nom ; sujet avec が / の.", "とき, 場合 : comme des noms (暇なとき, 雨の場合).", "Dictionnaire + 前に ; forme en た + 後で."],
+[('母___作った', "Dans une proposition devant un nom, le sujet prend が (ou の) : 母が作ったケーキ."), ('昨日___映画', "Proposition au passé devant le nom : 昨日見た映画, « le film que j'ai vu »."),
+ ('日本で___写真', "撮った (forme en た) décrit les photos : « les photos prises au Japon »."), ('読んでいる___は', "人 (ひと) est décrit par la proposition « qui lit un livre là-bas »."),
+ ('子どもの___', "Nom + の + とき : 子どものとき, « quand j'étais enfant »."), ('暇___とき', "暇 est un な-adj : devant とき, il prend な."),
+ ('雨の___は', "Nom + の + 場合 : « en cas de pluie »."), ('寝る___に', "Dictionnaire + 前に : avant de dormir."), ('食事の___で', "Nom + の + 後で : après le repas."),
+ ('授業が___後で', "後で demande la forme en た : 終わった後で."), ('日本へ___前に', "前に demande le dictionnaire, même si l'action est passée : 行く前に."),
+ ('わからない___は', "とき ou 場合 : « quand tu ne comprends pas »."), ('髪が___人', "Adjectif en い devant un nom : 髪が長い人, « la personne aux cheveux longs »."),
+ ('いつも___道', "通る (dictionnaire) décrit le chemin : « le chemin que je prends toujours »."), ('静か___ところ', "な-adj devant un nom : 静かなところ.")])

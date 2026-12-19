@@ -1,0 +1,81 @@
+from lec import *
+L('s1-c01', "Les verbes japonais se rangent en 3 groupes. Connaître le groupe d'un verbe permet de fabriquer toutes ses formes, à commencer par la forme en て, la plus utile.", [
+ P("Les trois groupes", "Groupe 2 : verbes en -iru ou -eru dont la partie avant る ne change jamais (食べる, 見る). Groupe 3 : les deux irréguliers する et 来る. Groupe 1 : tous les autres (書く, 飲む, 買う…), dont la dernière syllabe change.",
+   (['Groupe', 'Reconnaître', 'Exemples'], [['1', 'finit par う, く, ぐ, す, つ, ぬ, ぶ, む, る (-aru, -oru, -uru)', '書く, 飲む, 買う, 帰る'], ['2', 'finit par -iru / -eru', '食べる, 見る, 起きる'], ['3', 'irréguliers', 'する, 来る']]),
+   [('毎日日本語を勉強する。', 'J’étudie le japonais tous les jours.')],
+   ["Quelques verbes en -iru / -eru sont du groupe 1 : 帰る (rentrer), 入る (entrer), 走る (courir), 知る (savoir), 切る (couper)."]),
+ P("Fabriquer la forme en て", "Groupe 2 : on remplace る par て. Groupe 1 : la dernière syllabe se transforme selon la règle ci-dessous. Groupe 3 : する → して, 来る → 来て (きて).",
+   (['Le verbe finit par', 'Forme en て', 'Exemple'], [['う, つ, る', 'って', '買う → 買って, 待つ → 待って'], ['む, ぶ, ぬ', 'んで', '飲む → 飲んで, 遊ぶ → 遊んで'], ['く', 'いて', '書く → 書いて'], ['ぐ', 'いで', '泳ぐ → 泳いで'], ['す', 'して', '話す → 話して'], ['る (groupe 2)', 'て', '食べる → 食べて']]),
+   [('ちょっと待ってください。', 'Attendez un instant, s’il vous plaît.'), ('手紙を書いて、出しました。', 'J’ai écrit une lettre et je l’ai envoyée.')],
+   ["行く est l'exception : 行って (pas 行いて).", "La forme en た se fait exactement pareil (書いた, 飲んだ, 行った)."]),
+ P("Forme en ます et forme du dictionnaire", "La forme en ます (polie) se fait avec le radical : groupe 1 u → i (飲む → 飲みます), groupe 2 る → ます (起きる → 起きます). Pour retrouver le dictionnaire, on fait le chemin inverse.", None,
+   [('毎晩お茶を飲みます。', 'Je bois du thé tous les soirs.')]),
+], ["Groupe 2 : る → て. Groupe 3 : して, 来て.", "Groupe 1 : う/つ/る → って, む/ぶ/ぬ → んで, く → いて, ぐ → いで, す → して.", "Exception : 行く → 行って."])
+
+L('s1-c02', "La forme en ない est la forme négative neutre (= ません). Elle sert aussi de base à des tournures très courantes : devoir, ne pas avoir besoin de, sans, veuillez ne pas.", [
+ P("Fabriquer la forme en ない", "Groupe 1 : la dernière syllabe passe en « a » puis + ない. Groupe 2 : る → ない. Groupe 3 : しない, 来ない (こない).",
+   (['Verbe', 'Règle', 'Forme en ない'], [['書く', 'く → か', '書かない'], ['待つ', 'つ → た', '待たない'], ['会う', 'う → わ (pas あ)', '会わない'], ['食べる', 'る → ない', '食べない'], ['来る', 'irrégulier', '来ない (こない)'], ['ある', 'irrégulier', 'ない']]),
+   [('今日は肉を食べない。', 'Aujourd’hui, je ne mange pas de viande.')],
+   ["Un verbe en う donne わない (買う → 買わない), jamais あない.", "Le négatif de ある est simplement ない."]),
+ P("Les tournures avec ない", "La forme en ない se combine pour exprimer l'obligation, l'absence d'obligation, l'interdiction polie ou « sans faire ».",
+   (['Tournure', 'Sens', 'Exemple'], [['〜なければならない', 'devoir', '行かなければならない'], ['〜なくてもいい', 'ne pas avoir besoin de', '来なくてもいい'], ['〜ないでください', 'veuillez ne pas', '触らないでください'], ['〜ないで', 'sans, au lieu de', '傘を持たないで出かけた']]),
+   [('明日までにレポートを出さなければなりません。', 'Je dois rendre le rapport avant demain.'), ('ここに座らないでください。', 'Veuillez ne pas vous asseoir ici.'), ('辞書を使わないで読みました。', 'J’ai lu sans dictionnaire.')]),
+ P("て et なくて pour donner une cause", "Une proposition en て (ou なくて au négatif) peut expliquer la cause d'un sentiment ou d'un état qui suit.", None,
+   [('プレゼントをもらって、うれしかったです。', 'J’ai reçu un cadeau, j’étais content.'), ('友だちが来なくて、さびしかったです。', 'Mon ami n’est pas venu, je me suis senti seul.')],
+   ["ないで = « sans faire » ; なくて = « comme ça ne se fait pas » (cause)."]),
+], ["Groupe 1 : u → a + ない (買う → 買わない). Groupe 2 : る → ない.", "なければならない devoir, なくてもいい pas besoin, ないでください veuillez ne pas, ないで sans.", "なくて : cause négative."],
+[('起き___', "Obligation : forme en ない sans い + ければなりません → 起きなければなりません, « je dois me lever »."), ('宿題をし___いい', "なくても + いい = « pas besoin de » : しない → しなくてもいいです."),
+ ('撮ら___ください', "ないでください = interdiction polie : 撮らない + でください, « veuillez ne pas prendre »."), ('砂糖を入れ___', "ないで = « sans » : on boit le café sans mettre de sucre."),
+ ('バスに乗ら___', "ないで = « au lieu de » : je n'ai pas pris le bus, j'ai marché à la place."), ('わから___', "なくて = cause : je ne connaissais pas le chemin, c'est pourquoi j'étais embêté."),
+ ('ニュースを聞い___', "て = cause d'un sentiment : en entendant la nouvelle, j'ai été surpris."), ('朝ご飯を食べ___', "ないで = « sans » : je suis allé à l'école sans manger.")])
+
+L('s1-c03', "Les adjectifs japonais se conjuguent : les adjectifs en い changent leur い (高い → 高かった), les adjectifs en な prennent です/だ comme un nom. La structure AはBが permet de dire « chez A, B est… ».", [
+ P("Adjectifs en い et en な", "Les adjectifs en い se conjuguent eux-mêmes ; les adjectifs en な se comportent comme un nom suivi de です.",
+   (['', 'い-adj : 寒い', 'な-adj : 静か'], [['présent', '寒いです', '静かです'], ['négatif', '寒くないです', '静かじゃないです'], ['passé', '寒かったです', '静かでした'], ['passé négatif', '寒くなかったです', '静かじゃなかったです'], ['« et » (liaison)', '寒くて', '静かで'], ['devant un nom', '寒い日', '静かな町']]),
+   [('このラーメンはおいしくて、安いです。', 'Ces ramen sont bons et pas chers.'), ('昨日はひまでした。', 'Hier, j’étais libre.')],
+   ["いい est irrégulier : よくない, よかった, よくて.", "きれい et 有名 sont des adjectifs en な malgré leur finale en い/う : きれいな花, 有名な人."]),
+ P("La phrase AはBが…", "は pose le thème (de qui on parle), が marque la chose concernée par l'adjectif. C'est la structure des goûts, des compétences et des caractéristiques.", None,
+   [('兄はサッカーが好きです。', 'Mon grand frère aime le football.'), ('この部屋は窓が大きいです。', 'Cette pièce a de grandes fenêtres.')],
+   ["Avec 好き, 嫌い, 上手, 下手, ほしい, l'objet prend が, pas を."]),
+ P("Comparer", "AはBより〜 : A est plus … que B. AとBと、どちらが〜 : lequel des deux. AよりBのほうが〜 : B est plus … que A. AはBほど〜ない : A n'est pas aussi … que B. Le plus : 一番.", None,
+   [('京都は奈良より大きいです。', 'Kyôto est plus grand que Nara.'), ('夏と冬と、どちらが好きですか。', 'Entre l’été et l’hiver, que préfères-tu ?'), ('この店はあの店ほど高くないです。', 'Ce magasin n’est pas aussi cher que celui-là.')],
+   ["ほど s'utilise toujours avec un négatif."]),
+], ["い-adj : かった, くない, くて. な-adj : でした, じゃない, で, な + nom.", "AはBが好き / 上手 : B prend が.", "より plus que, のほう le plus des deux, ほど〜ない pas aussi, 一番 le plus."],
+[('寒___です', "寒い est un adjectif en い : au passé, い → かった, donc 寒かったです."), ('面白___です', "Négatif d'un adjectif en い : い → くない, donc 面白くないです."),
+ ('静か___。', "静か est un adjectif en な : au passé, on dit 静かでした (ou 静かだった)."), ('有名___', "有名 est un adjectif en な : au négatif, 有名じゃないです."),
+ ('料理___上手', "Avec 上手 (doué), la chose où l'on est doué prend が : 料理が上手."), ('犬___好き', "Avec 好き, ce qu'on aime prend が : 犬が好き."),
+ ('鼻___長い', "Structure AはBが : l'éléphant (thème) a le nez (が) long."), ('兄___背', "より = « plus que » : il est plus grand que le grand frère."),
+ ('どちら___速い', "Après le mot interrogatif どちら, le sujet prend が (jamais は)."), ('バス___電車', "AよりBのほうが : plus rapide que le bus, c'est le train."),
+ ('昨日___寒くない', "ほど + négatif = « pas aussi … que » : pas aussi froid qu'hier."), ('軽___て', "Liaison d'un adjectif en い : い → くて, donc 軽くて « léger et »."),
+ ('静か___、きれい', "Liaison d'un adjectif en な : で, donc 静かで « calme et »."), ('好き___食べ物', "好き est un adjectif en な : devant un nom, il prend な."),
+ ('背___高い', "Structure AはBが : la taille (背) prend が devant l'adjectif 高い.")])
+
+L('s1-c04', "La forme potentielle dit « pouvoir, savoir faire ». Ce cours ajoute しか (seulement, avec un négatif), les verbes de perception 見える / 聞こえる, et la forme adverbiale des adjectifs.", [
+ P("Forme potentielle", "Groupe 1 : la dernière syllabe passe en « e » + る. Groupe 2 : る → られる. する → できる, 来る → 来られる (こられる). Le résultat se conjugue comme un verbe du groupe 2.",
+   (['Verbe', 'Potentiel'], [['書く', '書ける'], ['話す', '話せる'], ['読む', '読める'], ['食べる', '食べられる'], ['来る', '来られる (こられる)'], ['する', 'できる']]),
+   [('私は漢字が少し読めます。', 'Je sais lire un peu de kanji.'), ('明日は来られますか。', 'Pourrez-vous venir demain ?')],
+   ["L'objet prend souvent が : 日本語が話せる.", "À l'oral, on entend 食べれる au lieu de 食べられる : à éviter à l'écrit."]),
+ P("しか + négatif", "しか se place après le mot et le verbe est toujours au négatif : le sens est « ne … que ».", None,
+   [('昨日は三時間しか寝ませんでした。', 'Hier, je n’ai dormi que trois heures.')],
+   ["Sans négatif, しか est impossible : on dit だけ (三時間だけ寝た)."]),
+ P("見える, 聞こえる, et les adverbes", "見える / 聞こえる : une chose est visible ou audible, sans effort (la chose prend が). Pour un adverbe : い-adj い → く (早く), な-adj + に (静かに).", None,
+   [('ここから海が見えます。', 'D’ici, on voit la mer.'), ('ゆっくり、ていねいに書いてください。', 'Écris lentement et soigneusement.')]),
+], ["Potentiel : groupe 1 → e + る, groupe 2 → られる, できる, 来られる.", "しか + négatif = ne … que.", "見える / 聞こえる avec が. Adverbes : 早く, 静かに."],
+[('千円___', "しか + verbe négatif (ありません) = « ne … que » : seulement mille yens."), ('日曜日___', "しか + négatif (開いていません) : ouvert seulement le dimanche."),
+ ('富士山___見え', "Avec 見える, la chose visible prend が."), ('音楽が___', "聞こえる = être audible (sans le vouloir) : on entend de la musique."),
+ ('字がよく___', "見える au négatif : 見えません, « on ne voit pas bien »."), ('早___歩い', "Adverbe d'un adjectif en い : い → く, donc 早く (vite)."),
+ ('静か___して', "Adjectif en な + に → adverbe ; 静かにする = « être silencieux »."), ('きれい___掃除', "きれい est en な : きれいに = « proprement ».")])
+
+L('s1-c05', "Le style neutre est la forme « dictionnaire » des phrases : on l'emploie entre amis, à l'écrit (journal, mémoire) et à l'intérieur des phrases longues. Il se déduit directement des formes polies.", [
+ P("Verbes : du poli au neutre", "Chaque terminaison polie a son équivalent neutre.",
+   (['Poli', 'Neutre', 'Exemple'], [['〜ます', 'dictionnaire', '行きます → 行く'], ['〜ません', 'forme en ない', '行きません → 行かない'], ['〜ました', 'forme en た', '行きました → 行った'], ['〜ませんでした', 'なかった', '行きませんでした → 行かなかった'], ['〜ています', '〜ている', '待っています → 待っている']]),
+   [('明日、映画を見に行く？', 'Demain, tu vas voir un film ?'), ('ううん、行かない。', 'Non, je n’y vais pas.')]),
+ P("Noms et adjectifs", "Nom et な-adj : です → だ, でした → だった, じゃありません → じゃない. Adjectifs en い : on enlève simplement です.",
+   (['Poli', 'Neutre'], [['学生です', '学生だ'], ['雨でした', '雨だった'], ['静かです', '静かだ'], ['高いです', '高い (sans だ)'], ['高くなかったです', '高くなかった']]),
+   [('今日はいい天気だ。', 'Il fait beau aujourd’hui.'), ('このかばん、高い！', 'Ce sac est cher !')],
+   ["Jamais 高いだ : un adjectif en い n'est jamais suivi de だ."]),
+], ["ます → dictionnaire, ません → ない, ました → た, ませんでした → なかった.", "です → だ pour noms et な-adj ; い-adj : on enlève です."],
+[('行く', "ます → forme du dictionnaire : 行きます devient 行く."), ('行かない', "ません → forme en ない : 行きません devient 行かない."), ('行った', "ました → forme en た : 行きました devient 行った (行く est irrégulier : 行った)."),
+ ('行かなかった', "ませんでした → なかった : 行かない → 行かなかった."), ('食べた', "Groupe 2 : 食べました → 食べた (る → た)."), ('来ない', "来ません → 来ない (こない)."), ('した', "しました → した."),
+ ('高い', "Adjectif en い : on enlève です, sans ajouter だ."), ('高くなかった', "Adjectif en い au passé négatif : on enlève seulement です."), ('静かだ', "な-adj : です → だ."), ('静かだった', "な-adj au passé : でした → だった."),
+ ('学生だ', "Nom : です → だ."), ('学生じゃない', "Nom au négatif : じゃありません → じゃない."), ('雨だった', "Nom au passé : でした → だった."), ('待っている', "ています → ている.")])
