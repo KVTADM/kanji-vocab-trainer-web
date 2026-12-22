@@ -453,10 +453,33 @@ function caracteresKanjiDistincts(str) {
   return resultat;
 }
 
-// KANJIVG_DATA est une variable globale definie par kanjivg-data.js (charge
-// avant app.js dans index.html) : { "kanji": ["chemin SVG trait 1", ...] }.
+// KANJIVG_DATA est une variable globale definie par kanjivg-data.js (900 Ko,
+// charge par chargerTraces() une fois la page affichee) : { "kanji": ["chemin SVG trait 1", ...] }.
 // Absente dans le harnais de tests (fichier non charge) -- renvoie null
 // plutot que de planter, comme pour tout caractere hors perimetre KanjiVG.
+let tracesEnChargement = false;
+function chargerTraces() {
+  if (tracesEnChargement || typeof KANJIVG_DATA !== 'undefined') return;
+  tracesEnChargement = true;
+  const s = document.createElement('script');
+  s.src = '/kanjivg-data.js';
+  s.onload = () => { tracesEnChargement = false; actualiserModaleTrace(); };
+  s.onerror = () => { tracesEnChargement = false; s.remove(); actualiserModaleTrace(); };
+  document.body.appendChild(s);
+}
+// Fenetre de trace ouverte avant la fin du chargement : on la complete sur place.
+function actualiserModaleTrace() {
+  const zone = document.querySelector('#modalTraceKanjiBackdrop .trace-blocs');
+  if (!zone || !modalTraceKanji) return;
+  zone.innerHTML = htmlBlocsTrace(false);
+  $$('.svg-trace-kanji', zone).forEach(svg => animerTraceKanji(svg));
+  $$('.btn-rejouer-trace', zone).forEach(btn => btn.addEventListener('click', () => {
+    const svg = document.getElementById(btn.dataset.svg);
+    if (svg) animerTraceKanji(svg);
+  }));
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', () => setTimeout(chargerTraces, 300));
+
 function tracesDisponibles(kanji) {
   if (typeof KANJIVG_DATA === 'undefined' || !KANJIVG_DATA) return null;
   return KANJIVG_DATA[kanji] || null;
@@ -2597,6 +2620,12 @@ function renderDashboard() {
     // Menu "Ranger dans une categorie" retire le 30/09/2026 (demande de Paul,
     // apres le retour de Lucien : bouton juge inutile et deroutant).
 
+    // Semestre du cursus encore vide : une ligne plutot que douze cartes vides.
+    if (/^s\d$/.test(sem.id) && !Array.from({ length: sem.weeks }, (_, i) => getVocabForWeek(sem.id, i + 1).length).some(Boolean)) {
+      html += `<div class="card semestre-a-venir"><h3>${escapeHtml(sem.label)}</h3><span>Contenu à venir</span></div>`;
+      return;
+    }
+
     const replie = semestresReplies.has(sem.id);
     html += `<div class="card">
       <div class="semestre-tete">
@@ -2622,10 +2651,10 @@ function renderDashboard() {
       const typeTagProgress = saved
         ? `<span class="week-type-tag">${escapeHtml(libelleFiltreMots(saved.verbeFilter))}</span>` : '';
       html += `
-        <div class="week-card ${vocabList.length === 0 ? 'empty' : ''} ${entry ? classePalierPct(entry.best.pct) : ''} ${entry && entry.best.difficulte === 'difficile' ? 'week-card--hardcore' : ''}${selectionAleatoire && vocabList.length ? ' week-card--selectionnable' + (selectionAleatoire.has(sem.id + '|' + w) ? ' week-card--selectionnee' : '') : ''}" data-sem="${sem.id}" data-week="${w}"${selectionAleatoire && vocabList.length ? ` role="checkbox" aria-checked="${selectionAleatoire.has(sem.id + '|' + w) ? 'true' : 'false'}" tabindex="0"` : ''}>
+        <div class="week-card ${vocabList.length === 0 ? 'empty' : ''} ${entry ? classePalierPct(entry.best.pct) : ''} ${entry && entry.best.difficulte === 'difficile' ? 'week-card--hardcore' : ''}${selectionAleatoire && vocabList.length ? ' week-card--selectionnable' + (selectionAleatoire.has(sem.id + '|' + w) ? ' week-card--selectionnee' : '') : ''}" data-sem="${sem.id}" data-week="${w}"${selectionAleatoire && vocabList.length ? ` role="checkbox" aria-checked="${selectionAleatoire.has(sem.id + '|' + w) ? 'true' : 'false'}" tabindex="0"` : ' role="button" tabindex="0"'}>
           ${selectionAleatoire && vocabList.length ? '<span class="week-sel-coche" aria-hidden="true"></span>' : ''}
           <div class="week-num">${unitPrefix}${w}</div>
-          <div class="week-meta">${groups.length} kanji · ${vocabList.length} mots</div>
+          <div class="week-meta">${vocabList.length ? `${groups.length} kanji · ${vocabList.length} mots` : 'Bientôt'}</div>
           ${vocabList.length ? htmlStatsSurvol(unitPrefix + w, entry, dashboardTable === 'trad' ? null : statsEntrainements(sem.id, w), groups.length, vocabList.length) : ''}
           ${entry ? `<div class="week-score">${entry.best.points}/${entry.best.maxPoints} pts <span class="week-score-pct">(${formatPct(entry.best.pct)})</span> ${typeTagScore}</div>` : '<div class="week-score muted">—</div>'}
           ${saved ? `
@@ -2798,7 +2827,7 @@ function renderDashboard() {
 
   $$('.week-card').forEach(el => {
     // Mode « Sélection aléatoire » : la carte se coche / décoche au lieu d'ouvrir la semaine (clavier : Entrée ou Espace).
-    if (selectionAleatoire) el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+    el.addEventListener('keydown', (e) => { if (e.target !== el) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
     el.addEventListener('click', () => {
       const sem = el.dataset.sem, w = parseInt(el.dataset.week, 10);
       if (selectionAleatoire) {
@@ -2812,9 +2841,7 @@ function renderDashboard() {
       }
       const vocabList = getVocabForWeek(sem, w);
       if (vocabList.length === 0) {
-        browsingWeek = { semesterId: sem, week: w };
-        switchView('manage');
-        showToast('Importe du vocabulaire pour cette semaine avant de réviser');
+        showToast('Pas encore de mots pour cette semaine');
       } else {
         // Ouvre la modale de choix (09/09/2026) au lieu de démarrer tout de
         // suite : Paul veut voir/choisir le filtre "Mots" avant de lancer
@@ -3446,16 +3473,17 @@ function traceKanjiVoisin(delta) {
   return true;
 }
 
-function htmlModalTraceKanji() {
-  if (!modalTraceKanji) return '';
+// relancer=false apres un echec (hors ligne) : on affiche le message sans reessayer en boucle.
+function htmlBlocsTrace(relancer = true) {
   const caracteres = caracteresKanjiDistincts(modalTraceKanji);
-  const blocs = caracteres.map((kanji, i) => {
+  if (relancer && typeof KANJIVG_DATA === 'undefined') chargerTraces();
+  return caracteres.map((kanji, i) => {
     const paths = tracesDisponibles(kanji);
     if (!paths) {
       return `
         <div class="trace-bloc">
           <div class="trace-bloc-titre">${escapeHtml(kanji)}</div>
-          <p style="color:var(--muted); font-size:13px;">Trace indisponible pour ce caractere.</p>
+          <p style="color:var(--muted); font-size:13px;">${tracesEnChargement ? 'Chargement du tracé…' : 'Tracé indisponible pour ce caractère.'}</p>
         </div>
       `;
     }
@@ -3467,6 +3495,11 @@ function htmlModalTraceKanji() {
       </div>
     `;
   }).join('');
+}
+
+function htmlModalTraceKanji() {
+  if (!modalTraceKanji) return '';
+  const blocs = htmlBlocsTrace();
   return `
     <div class="modal-backdrop" id="modalTraceKanjiBackdrop">
       <div class="modal-box modal-box--trace">

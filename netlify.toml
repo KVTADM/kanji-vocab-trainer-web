@@ -31,6 +31,44 @@
   status = 302
   force = true
 
+# 1 bis) Fichiers de travail publies avec le dossier : ils repondent 404 (22/12/2026).
+#    `force` est indispensable, un fichier existant etant sinon servi avant la regle.
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/deploy.sh"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/outils/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/generateurs/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # 2) La racine SERT l'application. Jusqu'au 03/08/2026 un `index.html` séparé
 #    vivait ici : c'était la maquette d'origine, restée en place alors que la
 #    page d'accueil était devenue le premier onglet de l'app. Les deux

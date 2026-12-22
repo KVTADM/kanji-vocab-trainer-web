@@ -167,8 +167,7 @@ ${ENTETE_PARTAGE(titre + ' — KVT', metaDesc)}
       { '@type': 'ListItem', position: 3, name: deck.titre, item: `${SITE}/deck/${deck.slug}` }
     ]
   })}</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8318848112615285"
-     crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-8318848112615285" />
 </head>
 <body>
   <header class="kvt-topbar">
@@ -276,8 +275,7 @@ ${ENTETE_PARTAGE('Tous les decks de vocabulaire japonais · KVT', 'Les listes de
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <link rel="icon" href="/icons/icon-192.png" />
 <link rel="stylesheet" href="/style.css" />
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8318848112615285"
-     crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-8318848112615285" />
 </head>
 <body>
   <header class="kvt-topbar">

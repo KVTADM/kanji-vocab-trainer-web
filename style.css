@@ -694,6 +694,13 @@ button.small { padding: 5px 10px; font-size: 12px; }
 .lb-row-me td:first-child { border-radius: 8px 0 0 8px; }
 .lb-row-me td:last-child { border-radius: 0 8px 8px 0; }
 
+/* Les boutons et champs n'heritent pas de la police du site par defaut. */
+main button, main input, main select, main textarea,
+.modal-box button, .cookie-banner button { font-family: inherit; }
+
+/* Mobile : le tableau defile dans son cadre au lieu d'elargir la page. */
+#lbTableWrap { overflow-x: auto; }
+
 input, select, textarea {
   padding: 8px 10px;
   border: 1px solid var(--border);
@@ -831,6 +838,7 @@ code {
   transition: transform 0.1s ease, border-color 0.15s ease;
 }
 .week-card:hover, .review-week-card:hover { border-color: var(--accent-bright); transform: translateY(-1px); }
+.week-card:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
 .week-card.empty, .review-week-card.empty { opacity: 0.4; border-top-color: var(--border); }
 .week-num { font-weight: 700; font-size: 15px; color: var(--cream); }
 .week-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
@@ -1341,6 +1349,9 @@ code {
   gap: 14px;
   box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.25);
 }
+/* Le badge « Powered by Netlify » (en bas a droite, ajoute par Netlify)
+   recouvrait Refuser / Accepter : on lui laisse sa place. */
+.cookie-banner-actions { margin-right: 200px; }
 .cookie-banner-text {
   font-size: 13px;
   line-height: 1.6;
@@ -1354,7 +1365,8 @@ code {
 }
 @media (max-width: 640px) {
   .cookie-banner { flex-direction: column; align-items: stretch; padding: 14px 16px; }
-  .cookie-banner-actions { justify-content: flex-end; }
+  .cookie-banner { padding-bottom: 72px; }
+  .cookie-banner-actions { justify-content: flex-end; margin-right: 0; }
 }
 
 /* ---------- Emplacement pub (masqué pour les comptes Pro) ---------- */
@@ -4489,3 +4501,10 @@ body.lecon-modal-ouverte { overflow: hidden; }
   .kvt-topbar .nav-btn { padding: 6px 6px; font-size: 12px; }
   .kvt-topbar__brand .brand-text { display: none; }
 }
+
+/* Fenetre etroite : les bulles d'info des semaines debordaient a droite. */
+@media (max-width: 640px) { .week-stats { display: none !important; } }
+
+.semestre-a-venir { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.semestre-a-venir h3 { margin: 0; }
+.semestre-a-venir span { color: var(--muted); font-size: 13px; }

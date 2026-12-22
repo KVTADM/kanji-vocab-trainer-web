@@ -32,5 +32,19 @@ essai('pas de pub dans les écrans d\'outil', () => {
   const n = (app.match(/kvtAdSlotHtml\(/g) || []).length;
   egal(n, 1);
 });
+essai('aucune page ne charge AdSense avant l\'accord', () => {
+  const r = __dirname + '/../', pages = [];
+  const visiter = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+    if (e.name.startsWith('.') || e.name === 'node_modules' || e.name === 'audio' || e.name === 'deck') return; // deck/ : regenere par deploy.sh, son gabarit est verifie plus bas
+    if (e.isDirectory()) visiter(d + e.name + '/'); else if (e.name.endsWith('.html')) pages.push(d + e.name);
+  });
+  visiter(r);
+  pages.concat(r + 'outils/generer-pages-deck.js').forEach(p => { if (fs.readFileSync(p, 'utf8').includes('adsbygoogle.js')) throw new Error(p); });
+});
+essai('bandeau cookies absent tant qu\'aucune regie n\'est configuree', () => egal(new Function(code + '; return kvtPubConfiguree();')(), false));
+essai('fichiers internes en 404', () => {
+  const t = fs.readFileSync(__dirname + '/../netlify.toml', 'utf8');
+  ['/CLAUDE.md', '/deploy.sh', '/tests/*', '/outils/*'].forEach(p => { if (!t.includes('from = "' + p + '"\n  to = "/404.html"\n  status = 404\n  force = true')) throw new Error(p); });
+});
 cas.forEach(([s, n]) => console.log(s + ' ' + n));
 if (cas.some(c => c[0] === 'ECHEC')) process.exit(1);

@@ -79,7 +79,26 @@ function kvtShouldShowAds() {
   return !(window.accountUser && window.accountUser.isPro);
 }
 
+// Vrai seulement si une regie est reellement configuree (AdSense ou Adsterra).
+// Sinon aucun cookie publicitaire n'existe : inutile de demander un accord.
+function kvtPubConfiguree() {
+  return KVT_AD_SLOT !== 'REMPLACER_PAR_ID_EMPLACEMENT'
+    || KVT_ADSTERRA_BANNIERES.some(b => b.cle !== KVT_ADSTERRA_PLACEHOLDER);
+}
+
+// Script AdSense charge a la demande, donc jamais avant l'accord.
+function kvtChargerAdsense() {
+  if (document.getElementById('kvtAdsense')) return;
+  const s = document.createElement('script');
+  s.id = 'kvtAdsense';
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + KVT_ADSENSE_CLIENT;
+  document.head.appendChild(s);
+}
+
 function initCookieBanner() {
+  if (!kvtPubConfiguree()) return;
   if (kvtGetConsent()) return; // déjà répondu lors d'une visite précédente
   const el = document.createElement('div');
   el.id = 'cookieBanner';
@@ -131,6 +150,7 @@ function renderAllAdSlots() {
     }
     if (KVT_AD_SLOT === 'REMPLACER_PAR_ID_EMPLACEMENT') return; // pas encore configuré côté AdSense
     container.dataset.filled = '1';
+    kvtChargerAdsense();
     container.innerHTML = `<ins class="adsbygoogle"
       style="display:block"
       data-ad-client="${KVT_ADSENSE_CLIENT}"
