@@ -4493,9 +4493,14 @@ body.lecon-modal-ouverte { overflow: hidden; }
 }
 
 /* Barre du haut (19/12/2026) : avec Traduction et Leçons, elle compte huit entrées + « Plus ».
-   Entre 961 et 1320 px on resserre les boutons pour qu'elle tienne sans chevaucher la recherche. */
-@media (min-width: 961px) and (max-width: 1320px) {
+   La barre est bornee a 1180 px : meme sur grand ecran, un compte connecte (pseudo + badges)
+   faisait passer la loupe sur « Plus ». Boutons resserres a toutes les largeurs (22/12/2026). */
+@media (min-width: 961px) {
   .kvt-topbar .nav-btn { padding: 7px 8px; font-size: 13px; }
+  #topbarProfil .auteur-pseudo { max-width: 90px; }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  #topbarProfil .auteur-pseudo { display: none; }
 }
 @media (min-width: 961px) and (max-width: 1080px) {
   .kvt-topbar .nav-btn { padding: 6px 6px; font-size: 12px; }
